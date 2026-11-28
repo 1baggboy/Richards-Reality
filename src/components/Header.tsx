@@ -54,8 +54,8 @@ export default function Header({ currentTab, setTab, onBookClick, onApplyClick, 
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled || !isHome
-          ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md border-b border-gray-200 dark:border-slate-800 py-3.5'
-          : 'bg-transparent py-4 sm:py-5'
+          ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md border-b border-gray-200 dark:border-slate-800 py-2.5'
+          : 'bg-transparent py-3 sm:py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,12 +64,12 @@ export default function Header({ currentTab, setTab, onBookClick, onApplyClick, 
           {/* Logo */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-3 cursor-pointer group text-left shrink-0"
+            className="flex items-center gap-3.5 cursor-pointer group text-left shrink-0"
           >
             <img
               src={SITE_LOGO_URL}
               alt={`${settings?.general?.companyName || "Howard Homes"} Logo`}
-              className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-contain bg-white p-0.5 shadow-sm ring-1 ring-[#C5A02E]/40 shrink-0 group-hover:scale-105 transition-transform duration-200"
+              className="h-12 w-12 sm:h-14 sm:w-14 lg:h-16 lg:w-16 rounded-full object-contain bg-white p-0.5 shadow-sm ring-1 ring-[#C5A02E]/40 shrink-0 group-hover:scale-105 transition-transform duration-200"
             />
             <div className="flex flex-col">
               <span className="font-serif text-lg sm:text-xl font-bold tracking-tight uppercase text-[#0A1D37] dark:text-white whitespace-nowrap">

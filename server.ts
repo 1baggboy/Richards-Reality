@@ -25,6 +25,7 @@ import {
   JobListing, 
   JobApplication, 
   NewsletterSubscriber, 
+  MarketBriefSubscription,
   WebsiteSettings,
   SystemLog,
   ConsultationDraft,
@@ -361,6 +362,7 @@ let DB = {
   messages: [] as ContactMessage[],
   applications: [] as JobApplication[],
   subscribers: [] as NewsletterSubscriber[],
+  marketBriefs: [] as MarketBriefSubscription[],
   logs: [] as SystemLog[],
   drafts: [] as ConsultationDraft[],
   users: [] as UserProfile[],
@@ -650,6 +652,7 @@ async function syncFromFirestore() {
       { key: 'messages', coll: 'messages' },
       { key: 'applications', coll: 'applications' },
       { key: 'subscribers', coll: 'subscribers' },
+      { key: 'marketBriefs', coll: 'marketBriefs' },
       { key: 'logs', coll: 'logs' },
       { key: 'drafts', coll: 'drafts' },
       { key: 'users', coll: 'users' },
@@ -670,7 +673,7 @@ async function syncFromFirestore() {
               const timeB = b.createdAt || b.date || b.id || "";
               return timeA > timeB ? -1 : 1;
             });
-          } else if (['consultations', 'messages', 'applications', 'subscribers', 'logs'].includes(item.key)) {
+          } else if (['consultations', 'messages', 'applications', 'subscribers', 'marketBriefs', 'logs'].includes(item.key)) {
             list.sort((a, b) => {
               const timeA = a.createdAt || a.timestamp || a.id || "";
               const timeB = b.createdAt || b.timestamp || b.id || "";
@@ -1751,33 +1754,97 @@ app.post('/api/careers/:id/apply', (req, res) => {
   res.status(201).json({ success: true, application: newApplication });
 });
 
-// 10. Newsletter Subscribers (Public Add, Admin Read)
+// 10. Newsletter Subscribers & Market Briefs (Public Add, Admin Read)
 app.get('/api/subscribers', checkAdminAuth, (req, res) => {
   res.json(DB.subscribers);
 });
 
-app.post('/api/subscribers', (req, res) => {
-  const { email } = req.body;
-  if (!email || !email.includes('@')) {
+app.post('/api/subscribers', async (req, res) => {
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!rawEmail || rawEmail.length > 254 || !emailRegex.test(rawEmail)) {
     return res.status(400).json({ error: "Please input a valid corporate email address." });
   }
 
-  const exists = DB.subscribers.some(s => s.email.toLowerCase() === email.toLowerCase());
+  const cleanEmail = rawEmail.toLowerCase();
+  const exists = DB.subscribers.some(s => s.email.toLowerCase() === cleanEmail);
   if (exists) {
-    return res.status(200).json({ success: true, message: "Email is already subscribed to insights newsletter." });
+    return res.status(200).json({ success: true, alreadySubscribed: true, message: "Email is already subscribed to insights newsletter." });
   }
 
   const newSubscriber: NewsletterSubscriber = {
     id: `sub-${Date.now()}`,
-    email: email.toLowerCase(),
+    email: cleanEmail,
     createdAt: new Date().toISOString()
   };
 
   DB.subscribers.unshift(newSubscriber);
   saveDatabase();
-  firestoreAddOrUpdateRecord('subscribers', newSubscriber);
-  writeLog("Newsletter Subscriber Added", `Email registered for insights notifications: ${email}`);
+  await firestoreAddOrUpdateRecord('subscribers', newSubscriber);
+  writeLog("Newsletter Subscriber Added", `Email registered for insights notifications: ${cleanEmail}`);
   res.status(201).json({ success: true });
+});
+
+app.get('/api/market-briefs', checkAdminAuth, (_req, res) => {
+  res.json(DB.marketBriefs);
+});
+
+app.post('/api/market-briefs', async (req, res) => {
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+  const rawSource = typeof req.body?.source === 'string' ? req.body.source.trim().slice(0, 100) : 'footer_market_briefs';
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  if (!rawEmail || rawEmail.length < 5 || rawEmail.length > 254 || !emailRegex.test(rawEmail)) {
+    return res.status(400).json({ error: "Please enter a valid email address to subscribe to Market Briefs." });
+  }
+
+  const cleanEmail = rawEmail.toLowerCase();
+  const alreadyInBriefs = DB.marketBriefs.some(item => item.email.toLowerCase() === cleanEmail && item.status === 'active');
+
+  if (alreadyInBriefs) {
+    return res.status(200).json({
+      success: true,
+      alreadySubscribed: true,
+      message: "This email address is already subscribed to Market Briefs."
+    });
+  }
+
+  const now = new Date().toISOString();
+  const newBrief: MarketBriefSubscription = {
+    id: `brief-${Date.now()}`,
+    email: cleanEmail,
+    source: rawSource || 'footer_market_briefs',
+    status: 'active',
+    createdAt: now
+  };
+
+  DB.marketBriefs.unshift(newBrief);
+
+  const writeTasks: Promise<void>[] = [
+    firestoreAddOrUpdateRecord('marketBriefs', newBrief)
+  ];
+
+  // Keep Newsletter Subscribers list synchronized for Admin Panel visibility
+  if (!DB.subscribers.some(s => s.email.toLowerCase() === cleanEmail)) {
+    const newSubscriber: NewsletterSubscriber = {
+      id: `sub-${Date.now()}`,
+      email: cleanEmail,
+      createdAt: now
+    };
+    DB.subscribers.unshift(newSubscriber);
+    writeTasks.push(firestoreAddOrUpdateRecord('subscribers', newSubscriber));
+  }
+
+  saveDatabase();
+  await Promise.all(writeTasks);
+  writeLog("Market Brief Subscription", `Email subscribed to Market Briefs: ${cleanEmail}`);
+
+  return res.status(201).json({
+    success: true,
+    alreadySubscribed: false,
+    message: "You are subscribed to Howard Homes Market Briefs.",
+    subscription: newBrief
+  });
 });
 
 // 11. System Logs (Admin only)
@@ -1800,7 +1867,7 @@ app.post('/api/admin/restore', checkAdminAuth, async (req, res) => {
     
     try {
       await firestoreSaveSettings();
-      const keysToSync = ['blogs', 'team', 'gallery', 'testimonials', 'careers', 'consultations', 'messages', 'applications', 'subscribers', 'logs'];
+      const keysToSync = ['blogs', 'team', 'gallery', 'testimonials', 'careers', 'consultations', 'messages', 'applications', 'subscribers', 'marketBriefs', 'logs'];
       for (const key of keysToSync) {
         await firestoreBulkSetCollection(key, (DB as any)[key]);
       }

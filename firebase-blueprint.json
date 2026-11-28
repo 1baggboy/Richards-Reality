@@ -101,6 +101,19 @@
         "ricsRegNumber": { "type": "string" }
       },
       "required": ["referenceNumber", "propertyTitle", "valuationAmount"]
+    },
+    "marketBriefSubscription": {
+      "title": "Market Brief Subscription",
+      "description": "Email subscriptions for periodic market insight updates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$" },
+        "source": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "unsubscribed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -135,6 +148,10 @@
     "/valuationReports/{reportId}": {
       "schema": "valuationReport",
       "description": "Certified RICS property valuation reports"
+    },
+    "/marketBriefs/{briefId}": {
+      "schema": "marketBriefSubscription",
+      "description": "Subscribers signed up to receive periodic market insight briefs"
     }
   }
 }

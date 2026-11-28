@@ -670,7 +670,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 <img
                   src="https://res.cloudinary.com/dctaerfma/image/upload/v1795883450/136140-removebg-preview_p8oztj.png"
                   alt="Howard Homes Logo"
-                  className="h-11 w-11 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E]/40 shadow-sm shrink-0"
+                  className="h-14 w-14 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E]/40 shadow-sm shrink-0"
                 />
                 <div>
                   <h3 className="font-serif font-extrabold text-lg text-[#0A1D37] dark:text-white">Executive Control Hub</h3>

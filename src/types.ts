@@ -203,6 +203,14 @@ export interface NewsletterSubscriber {
   createdAt: string;
 }
 
+export interface MarketBriefSubscription {
+  id: string;
+  email: string;
+  source?: string;
+  status: 'active' | 'unsubscribed';
+  createdAt: string;
+}
+
 export interface WebsiteSettings {
   general: {
     companyName: string;

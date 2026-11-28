@@ -78,7 +78,7 @@ export function PrintHeader({
           <img
             src={SITE_LOGO_URL}
             alt={`${companyName} Logo`}
-            className="h-14 w-14 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E] shrink-0 shadow-sm"
+            className="h-16 w-16 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E] shrink-0 shadow-sm"
           />
 
           <div className="flex flex-col">

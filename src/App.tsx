@@ -144,8 +144,9 @@ export default function App() {
   const [careers, setCareers] = useState<JobListing[]>(DEFAULT_PUBLIC_CAREERS);
   const [testimonials, setTestimonials] = useState<Testimonial[]>(DEFAULT_PUBLIC_TESTIMONIALS);
 
-  // FAQ open states
+  // FAQ & Services accordion open states
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({});
+  const [expandedServices, setExpandedServices] = useState<Record<number, boolean>>({});
 
   // Active Job application state
   const [applyingJob, setApplyingJob] = useState<JobListing | null>(null);
@@ -316,6 +317,18 @@ export default function App() {
     setFaqOpen(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const toggleService = (index: number) => {
+    setExpandedServices(prev => ({ ...prev, [index]: !prev[index] }));
+  };
+
+  const setAllServicesExpanded = (expand: boolean) => {
+    const next: Record<number, boolean> = {};
+    for (let i = 0; i < 6; i++) {
+      next[i] = expand;
+    }
+    setExpandedServices(next);
+  };
+
 
 
   // Gallery items category filter logic
@@ -402,14 +415,16 @@ export default function App() {
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                   <button 
-                    onClick={() => setTab('consultation')}
-                    className="w-full sm:w-auto bg-[#C5A02E] hover:bg-[#A68625] text-white font-sans font-bold text-xs tracking-wider px-8 py-4 rounded-none transition-all duration-150 cursor-pointer shadow-lg uppercase"
+                    type="button"
+                    onClick={() => setTab('apply')}
+                    className="w-auto min-h-[48px] inline-flex items-center justify-center gap-2 whitespace-nowrap bg-[#C5A02E] hover:bg-[#A68625] active:scale-[0.98] touch-manipulation text-white font-sans font-bold text-xs tracking-wider px-8 py-4 rounded-none transition-all duration-150 cursor-pointer shadow-lg uppercase"
                   >
-                    Discover Our Expertise
+                    Apply Now <ChevronRight className="h-4 w-4" />
                   </button>
                   <button 
+                    type="button"
                     onClick={() => setTab('services')}
-                    className="w-full sm:w-auto bg-white text-[#0A1D37] hover:bg-gray-100 font-sans font-bold text-xs tracking-wider px-8 py-4 rounded-none transition-all duration-150 cursor-pointer uppercase"
+                    className="w-auto min-h-[48px] inline-flex items-center justify-center whitespace-nowrap bg-white text-[#0A1D37] hover:bg-gray-100 active:scale-[0.98] touch-manipulation font-sans font-bold text-xs tracking-wider px-8 py-4 rounded-none transition-all duration-150 cursor-pointer uppercase"
                   >
                     Our Services
                   </button>
@@ -861,50 +876,147 @@ Over the past 25 years, we have structured acquisition reviews, verified environ
               </button>
             </div>
 
-            <div className="space-y-20">
-              {[
-                { name: 'Real Estate Consultancy', tag: 'CORPORATE SOLUTIONS', desc: 'We deliver comprehensive workplace analytics, lease audits, and footprint planning structures.', benefits: ['Complete portfolio diagnostic auditing', 'Average overhead reduction of 30%', 'Landlord strategic alignment analyses'], process: 'Initial lease portfolio data ingestion → Personnel occupancy analytics study → Custom footprint restructuring design proposal.' },
-                { name: 'Property Valuation Services', tag: 'RICS COMPLIANT', desc: 'Chartered surveyors deliver certified valuation books backed by DCF models for banks and audits.', benefits: ['RICS Red Book guidelines adherence', 'Certified asset financing valuation profiles', 'Independent methodology free of broker bias'], process: 'Regional technical site audit → Market transactional underwriting comps → Discounted cash flow (DCF) drafting → Accredited book release.' },
-                { name: 'Investment Advisory', tag: 'FINANCIAL INTELLIGENCE', desc: 'Secure asset allocation matrices and macroeconomic risk analysis tailored to private equity and family boards.', benefits: ['Advanced Argus and Excel scenario models', 'Zoning risk mitigation overlays', 'Yield and capitalization rate auditing'], process: 'Briefing objective identification → GIS zoning risk check → Underwriting modeling compilation → Executive investment briefing.' },
-                { name: 'Facility Management Advice', tag: 'OPERATIONAL SAFETY', desc: 'Lifecycle asset modeling and environmental compliance planning to protect assets from obsolescence.', benefits: ['LEED and carbon carbon tax audit mitigations', 'Equipment lifecycle cost predictions', 'Operational efficiency gains'], process: 'Physical mechanical inspection → Compliance delta auditing → Operational roadmap release.' },
-                { name: 'Property Documentation Assistance', tag: 'ZONING & BOUNDARY', desc: 'Secure technical zoning variances and clean municipal land registration records.', benefits: ['Registry boundary diagnostic auditing', 'Direct local zoning coordination', 'Variance submission assistance'], process: 'Land record ingestion → Registry delta diagnosis → Municipal variance filing.' },
-                { name: 'Legal Consultation', tag: 'MUNICIPAL CODES', desc: 'Zoning boundary assessments, easement audits, and eminent domain advice under professional standards.', benefits: ['Municipal law expertise', 'Zoning dispute mitigation', 'Contractual diagnostic reviews'], process: 'Legal case ingestion → Code auditing review → Municipal resolution roadmap.' }
-              ].map((svc, i) => (
-                <section key={i} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start border-b border-gray-200 dark:border-slate-800 pb-16 last:border-b-0">
-                  <div className="lg:col-span-5 space-y-4">
-                    <span className="text-[#C5A02E] font-sans text-[9px] uppercase tracking-wider font-bold bg-[#C5A02E]/10 px-2.5 py-1 rounded-none inline-block">{svc.tag}</span>
-                    <h3 className="font-serif font-extrabold text-2xl text-[#0A1D37] dark:text-white tracking-tight">{svc.name}</h3>
-                    <p className="text-gray-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">{svc.desc}</p>
-                    <div className="pt-4">
-                      <button 
-                        onClick={() => setTab('consultation')}
-                        className="bg-[#F4F7F9] dark:bg-slate-900 hover:bg-gray-200 dark:hover:bg-slate-800 text-[#0A1D37] dark:text-white border border-gray-300 dark:border-slate-700 text-xs font-bold py-2.5 px-5 rounded-none cursor-pointer transition-colors"
+            <div className="space-y-4">
+              {(() => {
+                const serviceList = [
+                  { name: 'Real Estate Consultancy', tag: 'CORPORATE SOLUTIONS', desc: 'We deliver comprehensive workplace analytics, lease audits, and footprint planning structures.', benefits: ['Complete portfolio diagnostic auditing', 'Average overhead reduction of 30%', 'Landlord strategic alignment analyses'], process: 'Initial lease portfolio data ingestion → Personnel occupancy analytics study → Custom footprint restructuring design proposal.' },
+                  { name: 'Property Valuation Services', tag: 'RICS COMPLIANT', desc: 'Chartered surveyors deliver certified valuation books backed by DCF models for banks and audits.', benefits: ['RICS Red Book guidelines adherence', 'Certified asset financing valuation profiles', 'Independent methodology free of broker bias'], process: 'Regional technical site audit → Market transactional underwriting comps → Discounted cash flow (DCF) drafting → Accredited book release.' },
+                  { name: 'Investment Advisory', tag: 'FINANCIAL INTELLIGENCE', desc: 'Secure asset allocation matrices and macroeconomic risk analysis tailored to private equity and family boards.', benefits: ['Advanced Argus and Excel scenario models', 'Zoning risk mitigation overlays', 'Yield and capitalization rate auditing'], process: 'Briefing objective identification → GIS zoning risk check → Underwriting modeling compilation → Executive investment briefing.' },
+                  { name: 'Facility Management Advice', tag: 'OPERATIONAL SAFETY', desc: 'Lifecycle asset modeling and environmental compliance planning to protect assets from obsolescence.', benefits: ['LEED and carbon tax audit mitigations', 'Equipment lifecycle cost predictions', 'Operational efficiency gains'], process: 'Physical mechanical inspection → Compliance delta auditing → Operational roadmap release.' },
+                  { name: 'Property Documentation Assistance', tag: 'ZONING & BOUNDARY', desc: 'Secure technical zoning variances and clean municipal land registration records.', benefits: ['Registry boundary diagnostic auditing', 'Direct local zoning coordination', 'Variance submission assistance'], process: 'Land record ingestion → Registry delta diagnosis → Municipal variance filing.' },
+                  { name: 'Legal Consultation', tag: 'MUNICIPAL CODES', desc: 'Zoning boundary assessments, easement audits, and eminent domain advice under professional standards.', benefits: ['Municipal law expertise', 'Zoning dispute mitigation', 'Contractual diagnostic reviews'], process: 'Legal case ingestion → Code auditing review → Municipal resolution roadmap.' }
+                ];
+                const allExpanded = serviceList.every((_, idx) => Boolean(expandedServices[idx]));
+
+                return (
+                  <>
+                    <div className="no-print flex items-center justify-between gap-4 pb-2">
+                      <p className="text-xs text-gray-500 font-sans">
+                        Select any practice area below to inspect full service descriptions, key benefits, and advisory workflows.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setAllServicesExpanded(!allExpanded)}
+                        className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#0A1D37] hover:text-[#C5A02E] border border-gray-300 bg-white px-3.5 py-2 rounded-none transition-colors cursor-pointer shrink-0"
                       >
-                        Request Service Consult
+                        {allExpanded ? 'Collapse All' : 'Expand All'}
                       </button>
                     </div>
-                  </div>
 
-                  <div className="lg:col-span-7 space-y-6 bg-[#F4F7F9]/20 dark:bg-slate-900/20 border border-gray-200 dark:border-slate-800 p-6 rounded-none font-sans">
-                    <div className="space-y-2">
-                      <span className="text-[10px] text-[#0A1D37] dark:text-slate-200 uppercase font-bold tracking-wider block">Key Benefits</span>
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-500 dark:text-slate-400">
-                        {svc.benefits.map((b, idx) => (
-                          <li key={idx} className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-[#C5A02E] shrink-0" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <div className="space-y-4">
+                      {serviceList.map((svc, i) => {
+                        const isOpen = Boolean(expandedServices[i]);
+                        return (
+                          <section
+                            key={svc.name}
+                            className={`border rounded-none bg-white transition-all duration-200 ${
+                              isOpen
+                                ? 'border-[#C5A02E] shadow-lg'
+                                : 'border-gray-200 hover:border-[#C5A02E]/60 shadow-sm'
+                            }`}
+                          >
+                            {/* Interactive Accordion Trigger */}
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              aria-controls={`service-accordion-panel-${i}`}
+                              onClick={() => toggleService(i)}
+                              className="w-full text-left px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between gap-4 cursor-pointer group"
+                            >
+                              <div className="flex items-start sm:items-center gap-4 sm:gap-6 min-w-0">
+                                <span className="font-mono text-xs font-bold text-[#C5A02E] bg-[#C5A02E]/10 px-2.5 py-1.5 shrink-0">
+                                  0{i + 1}
+                                </span>
+                                <div className="space-y-1 min-w-0">
+                                  <span className="text-[#C5A02E] font-sans text-[9px] uppercase tracking-wider font-bold block">
+                                    {svc.tag}
+                                  </span>
+                                  <h3 className="font-serif font-extrabold text-xl sm:text-2xl text-[#0A1D37] group-hover:text-[#C5A02E] transition-colors tracking-tight">
+                                    {svc.name}
+                                  </h3>
+                                </div>
+                              </div>
 
-                    <div className="space-y-1.5 pt-4 border-t border-gray-200 text-xs">
-                      <span className="text-[10px] text-slate-500 uppercase font-sans tracking-wider block">Process Flow</span>
-                      <p className="text-gray-600 italic font-sans leading-relaxed">{svc.process}</p>
+                              <div className="flex items-center gap-3 shrink-0">
+                                <span className="hidden sm:inline-block text-[10px] font-sans font-bold uppercase tracking-wider text-slate-500">
+                                  {isOpen ? 'Hide Details' : `${svc.benefits.length} Benefits`}
+                                </span>
+                                <span
+                                  className={`h-8 w-8 flex items-center justify-center border transition-colors ${
+                                    isOpen
+                                      ? 'bg-[#0A1D37] border-[#0A1D37] text-white'
+                                      : 'bg-[#F4F7F9] border-gray-200 text-[#0A1D37] group-hover:border-[#C5A02E]'
+                                  }`}
+                                >
+                                  <ChevronDown
+                                    className={`h-4 w-4 transition-transform duration-200 ${
+                                      isOpen ? 'rotate-180 text-[#C5A02E]' : ''
+                                    }`}
+                                  />
+                                </span>
+                              </div>
+                            </button>
+
+                            {/* Print-Only Header (visible when exporting PDF) */}
+                            <div className="hidden print-only px-6 pt-4 pb-2">
+                              <span className="text-[#C5A02E] font-sans text-[9px] uppercase tracking-wider font-bold block">
+                                0{i + 1} • {svc.tag}
+                              </span>
+                              <h3 className="font-serif font-extrabold text-xl text-[#0A1D37] tracking-tight">
+                                {svc.name}
+                              </h3>
+                            </div>
+
+                            {/* Collapsible Accordion Body */}
+                            <div
+                              id={`service-accordion-panel-${i}`}
+                              className={isOpen ? 'block border-t border-gray-200 animate-in fade-in duration-200' : 'hidden print:block'}
+                            >
+                              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start p-6 sm:p-8 bg-[#F4F7F9]/30">
+                                <div className="lg:col-span-5 space-y-4">
+                                  <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">{svc.desc}</p>
+                                  <div className="pt-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setTab('consultation')}
+                                      className="bg-[#0A1D37] hover:bg-[#C5A02E] text-white text-xs font-bold uppercase tracking-wider py-3 px-6 rounded-none cursor-pointer transition-colors shadow-sm"
+                                    >
+                                      Request Service Consult
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="lg:col-span-7 space-y-6 bg-white border border-gray-200 p-6 rounded-none font-sans">
+                                  <div className="space-y-2.5">
+                                    <span className="text-[10px] text-[#0A1D37] uppercase font-bold tracking-wider block">
+                                      Key Benefits
+                                    </span>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-gray-600">
+                                      {svc.benefits.map((b, idx) => (
+                                        <li key={idx} className="flex items-start gap-2">
+                                          <CheckCircle2 className="h-4 w-4 text-[#C5A02E] shrink-0 mt-0.5" />
+                                          <span>{b}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+
+                                  <div className="space-y-1.5 pt-4 border-t border-gray-200 text-xs">
+                                    <span className="text-[10px] text-slate-500 uppercase font-sans font-bold tracking-wider block">
+                                      Process Flow
+                                    </span>
+                                    <p className="text-gray-600 italic font-sans leading-relaxed">{svc.process}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </section>
+                        );
+                      })}
                     </div>
-                  </div>
-                </section>
-              ))}
+                  </>
+                );
+              })()}
             </div>
 
             {/* Structured Print Footer (Visible strictly when printing) */}

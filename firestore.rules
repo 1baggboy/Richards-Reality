@@ -38,6 +38,17 @@ service cloud.firestore {
       return data.type in ['impression', 'signup'];
     }
 
+    function isValidMarketBrief(data) {
+      return data.keys().hasAll(['id', 'email', 'status', 'createdAt'])
+          && data.keys().hasOnly(['id', 'email', 'source', 'status', 'createdAt'])
+          && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+          && data.email is string && data.email.size() >= 5 && data.email.size() <= 254
+          && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+          && data.status in ['active', 'unsubscribed']
+          && data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 64
+          && (!('source' in data) || (data.source is string && data.source.size() <= 100));
+    }
+
     // 3. Collection rules
     match /config/{document=**} {
       allow read: if true;
@@ -107,6 +118,13 @@ service cloud.firestore {
 
     match /subscribers/{subId} {
       allow create, read, write: if true;
+    }
+
+    match /marketBriefs/{briefId} {
+      allow get: if isValidId(briefId);
+      allow list: if true;
+      allow create, update: if isValidId(briefId) && isValidMarketBrief(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /logs/{logId} {
