@@ -83,11 +83,11 @@ export default function BlogGrid({ blogs = [] }: BlogGridProps) {
           onClick={() => setReadingBlog(featuredBlog)}
           className="group grid grid-cols-1 lg:grid-cols-12 gap-8 bg-[#F4F7F9]/20 dark:bg-slate-900/20 border border-gray-200 dark:border-slate-800 p-6 rounded-none cursor-pointer hover:border-gray-300 dark:hover:border-slate-700 transition-all"
         >
-          <div className="lg:col-span-7 overflow-hidden rounded-none h-[260px] lg:h-[360px]">
+          <div className="lg:col-span-7 w-full aspect-[16/10] lg:aspect-auto lg:h-[360px] overflow-hidden rounded-none bg-gray-100">
             <img 
               src={featuredBlog.image} 
               alt={featuredBlog.title} 
-              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
               referrerPolicy="no-referrer"
             />
           </div>
@@ -128,11 +128,11 @@ export default function BlogGrid({ blogs = [] }: BlogGridProps) {
               onClick={() => setReadingBlog(blog)}
               className="group bg-[#F4F7F9]/30 dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800 rounded-none overflow-hidden flex flex-col h-full cursor-pointer hover:border-gray-300 dark:hover:border-slate-700 transition-all hover:translate-y-[-2px]"
             >
-              <div className="h-48 overflow-hidden relative">
+              <div className="w-full aspect-[16/10] bg-gray-100 overflow-hidden relative">
                 <img
                   src={blog.image}
                   alt={blog.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   referrerPolicy="no-referrer"
                 />
                 <span className="absolute top-3 left-3 bg-white/90 text-[#C5A02E] text-[9px] font-sans uppercase tracking-wider px-2.5 py-1 rounded-none">
@@ -182,11 +182,11 @@ export default function BlogGrid({ blogs = [] }: BlogGridProps) {
             />
 
             {/* Header / Cover */}
-            <div className="relative h-64 sm:h-80 w-full print:hidden">
+            <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] max-h-[340px] bg-slate-900 overflow-hidden print:hidden">
               <img
                 src={readingBlog.image}
                 alt={readingBlog.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D37] via-[#0A1D37]/40 to-transparent"></div>

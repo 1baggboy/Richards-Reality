@@ -228,7 +228,7 @@ const DEFAULT_TEAM: TeamMember[] = [
   },
   {
     id: "team-3",
-    name: "Richard V. Henderson",
+    name: "Richard V. Hanson",
     position: "Director of Corporate Consultancy",
     bio: "Richard has structured lease-and-portfolio transactions for Fortune 500 tech and industrial leaders. He leads our corporate advisory branch, advising clients on optimal corporate headquarters footprint planning and landlord-tenant strategies.",
     image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&h=400&q=80",

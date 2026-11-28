@@ -382,12 +382,12 @@ export default function App() {
         {currentTab === 'home' && (
           <div className={`space-y-0 ${settings?.styling?.animationStyle || 'animate-in fade-in duration-200'} duration-300`}>
             {/* Hero Section */}
-            <section className="relative h-screen flex items-center justify-center overflow-hidden bg-[#0A1D37]">
+            <section className="relative min-h-[540px] sm:min-h-[620px] lg:min-h-[calc(100svh-72px)] py-20 sm:py-24 flex items-center justify-center overflow-hidden bg-[#0A1D37]">
               <div className="absolute inset-0 z-0 opacity-40">
                 <img 
                   src={settings.content?.heroImage || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80"} 
                   alt="City Commercial Skyline" 
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#0A1D37] via-[#0A1D37]/90 to-transparent"></div>
               </div>
@@ -448,11 +448,11 @@ export default function App() {
                   </button>
                 </div>
               </div>
-              <div className="lg:col-span-6 rounded-none overflow-hidden h-[360px] sm:h-[450px] shadow-2xl relative border border-gray-200 dark:border-slate-800">
+              <div className="lg:col-span-6 w-full rounded-none overflow-hidden aspect-[16/10] sm:aspect-[4/3] lg:aspect-[5/4] max-h-[480px] shadow-2xl relative border border-gray-200 dark:border-slate-800 bg-gray-100">
                 <img 
                   src={settings.content?.aboutImage || "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80"} 
                   alt="Boardroom advisory" 
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
             </section>
@@ -674,8 +674,8 @@ export default function App() {
                       onClick={() => setTab('blog')}
                       className="group bg-[#F4F7F9]/30 dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800 rounded-none overflow-hidden flex flex-col justify-between h-full hover:border-gray-300 dark:hover:border-slate-700 transition-all cursor-pointer"
                     >
-                      <div className="h-44 bg-[#F4F7F9] dark:bg-slate-800 overflow-hidden">
-                        <img src={blog.image} alt={blog.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
+                      <div className="w-full aspect-[16/10] bg-[#F4F7F9] dark:bg-slate-800 overflow-hidden">
+                        <img src={blog.image} alt={blog.title} className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
                       </div>
                       <div className="p-5 space-y-3 flex-grow flex flex-col justify-between">
                         <div className="space-y-2">
@@ -979,8 +979,8 @@ Over the past 25 years, we have structured acquisition reviews, verified environ
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 {team.map((member) => (
                   <div key={member.id} className="bg-[#F4F7F9]/40 dark:bg-slate-900/40 border border-gray-200 dark:border-slate-800 rounded-none overflow-hidden flex flex-col justify-between shadow-xl">
-                    <div className="h-64 bg-gray-100 dark:bg-slate-800 overflow-hidden">
-                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    <div className="w-full aspect-square sm:aspect-[4/5] bg-gray-100 dark:bg-slate-800 overflow-hidden">
+                      <img src={member.image} alt={member.name} className="w-full h-full object-cover object-top" referrerPolicy="no-referrer" />
                     </div>
                     <div className="p-5 flex-grow flex flex-col justify-between space-y-4">
                       <div className="space-y-1">
@@ -1045,11 +1045,11 @@ Over the past 25 years, we have structured acquisition reviews, verified environ
                     onClick={() => setLightboxItem(item)}
                     className="group bg-[#F4F7F9]/30 dark:bg-slate-900/30 border border-gray-200 dark:border-slate-800 rounded-none overflow-hidden shadow-xl cursor-pointer hover:border-gray-300 dark:hover:border-slate-700 transition-all"
                   >
-                    <div className="h-64 overflow-hidden relative">
+                    <div className="w-full aspect-[4/3] bg-gray-100 overflow-hidden relative">
                       <img 
                         src={item.image} 
                         alt={item.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         referrerPolicy="no-referrer"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D37]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
@@ -1076,8 +1076,8 @@ Over the past 25 years, we have structured acquisition reviews, verified environ
                     <span>{lightboxItem.title} - {lightboxItem.category}</span>
                     <button onClick={() => setLightboxItem(null)} className="text-white hover:text-[#C5A02E] uppercase font-sans text-[10px] cursor-pointer">Close [X]</button>
                   </div>
-                  <div className="rounded-none overflow-hidden border border-slate-800 bg-black h-[60vh] sm:h-[70vh]">
-                    <img src={lightboxItem.image} alt={lightboxItem.title} className="w-full h-full object-contain" referrerPolicy="no-referrer" />
+                  <div className="rounded-none overflow-hidden border border-slate-800 bg-black min-h-[240px] max-h-[75vh] sm:max-h-[82vh] w-full flex items-center justify-center p-2">
+                    <img src={lightboxItem.image} alt={lightboxItem.title} className="max-w-full max-h-[72vh] sm:max-h-[78vh] w-auto h-auto object-contain mx-auto" referrerPolicy="no-referrer" />
                   </div>
                 </div>
               </div>

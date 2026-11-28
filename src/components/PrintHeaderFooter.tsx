@@ -1,5 +1,6 @@
 import React from 'react';
 import { WebsiteSettings } from '../types';
+import { SITE_LOGO_URL } from '../lib/defaultPublicData';
 
 /**
  * Universal print invocation helper that guarantees the print dialog 
@@ -74,12 +75,11 @@ export function PrintHeader({
         
         {/* Left: Brand Emblem & Corporate Title */}
         <div className="flex items-center gap-4">
-          {/* Stylized Logo Emblem for High-Res Print */}
-          <div className="w-12 h-12 bg-[#0A1D37] border-2 border-[#C5A02E] rotate-45 flex items-center justify-center shrink-0 shadow-sm print:bg-[#0A1D37]">
-            <span className="text-[#C5A02E] -rotate-45 font-serif text-2xl font-bold leading-none select-none">
-              R
-            </span>
-          </div>
+          <img
+            src={SITE_LOGO_URL}
+            alt={`${companyName} Logo`}
+            className="h-14 w-14 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E] shrink-0 shadow-sm"
+          />
 
           <div className="flex flex-col">
             <h1 className="font-serif font-extrabold text-xl text-[#0A1D37] tracking-tight uppercase leading-tight">

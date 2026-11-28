@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Building2, Mail, Phone, MapPin, Clock, Send, CheckCircle2, Linkedin, Twitter, Facebook, Lock, Instagram } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, Linkedin, Twitter, Facebook, Lock, Instagram } from 'lucide-react';
 import { useToast } from './ui/Toast';
 import { WebsiteSettings } from '../types';
 import { logAnalyticsEvent } from '../lib/analytics';
+import { SITE_LOGO_URL } from '../lib/defaultPublicData';
 import FooterGoogleMap from './FooterGoogleMap';
 import ErrorBoundary from './ErrorBoundary';
 
@@ -162,10 +163,12 @@ export default function Footer({ setTab, onBookClick, googleMapIframe, settings 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Company Brief & Logo */}
           <div className="space-y-6">
-            <div className="flex items-center gap-2 text-left">
-              <div className="p-2 bg-[#C5A02E] rounded-none">
-                <Building2 className="h-5 w-5 text-white" />
-              </div>
+            <div className="flex items-center gap-3.5 text-left">
+              <img
+                src={SITE_LOGO_URL}
+                alt={`${settings?.general?.companyName || "Howard Homes"} Logo`}
+                className="h-12 w-12 rounded-full object-contain bg-white p-0.5 shadow-md ring-1 ring-[#C5A02E]/50 shrink-0"
+              />
               <div>
                 <span className="font-sans font-semibold text-base tracking-wider text-white block leading-none uppercase">
                   {settings?.general?.companyName || "HOWARD HOMES"}

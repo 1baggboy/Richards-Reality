@@ -7,6 +7,9 @@ import {
   WebsiteSettings
 } from '../types';
 
+export const SITE_LOGO_URL =
+  'https://res.cloudinary.com/dctaerfma/image/upload/v1795883450/136140-removebg-preview_p8oztj.png';
+
 export const VALID_TABS = new Set([
   'home',
   'about',
@@ -182,7 +185,7 @@ export const DEFAULT_PUBLIC_TEAM: TeamMember[] = [
   },
   {
     id: 'team-3',
-    name: 'Richard V. Henderson',
+    name: 'Richard V. Hanson',
     position: 'Director of Corporate Consultancy',
     bio: 'Richard has structured lease-and-portfolio transactions for Fortune 500 tech and industrial leaders.',
     image:

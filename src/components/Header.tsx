@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, Phone } from 'lucide-react';
 import { WebsiteSettings } from '../types';
+import { SITE_LOGO_URL } from '../lib/defaultPublicData';
 
 interface HeaderProps {
   currentTab: string;
@@ -63,11 +64,13 @@ export default function Header({ currentTab, setTab, onBookClick, onApplyClick, 
           {/* Logo */}
           <button
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-3.5 cursor-pointer group text-left shrink-0"
+            className="flex items-center gap-3 cursor-pointer group text-left shrink-0"
           >
-            <div className="w-10 h-10 bg-[#0A1D37] flex items-center justify-center rotate-45 shrink-0 group-hover:scale-105 transition-transform duration-200 border border-[#C5A02E]/40 shadow-sm">
-              <span className="text-[#C5A02E] -rotate-45 font-serif text-2xl font-bold">R</span>
-            </div>
+            <img
+              src={SITE_LOGO_URL}
+              alt={`${settings?.general?.companyName || "Howard Homes"} Logo`}
+              className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-contain bg-white p-0.5 shadow-sm ring-1 ring-[#C5A02E]/40 shrink-0 group-hover:scale-105 transition-transform duration-200"
+            />
             <div className="flex flex-col">
               <span className="font-serif text-lg sm:text-xl font-bold tracking-tight uppercase text-[#0A1D37] dark:text-white whitespace-nowrap">
                 {settings?.general?.companyName || "Howard Homes"}

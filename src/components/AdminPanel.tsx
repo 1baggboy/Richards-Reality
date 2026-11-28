@@ -667,9 +667,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-none shadow-2xl p-8 max-w-md w-full animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-[#0A1D37] text-[#C5A02E]">
-                  <ShieldAlert className="h-6 w-6" />
-                </div>
+                <img
+                  src="https://res.cloudinary.com/dctaerfma/image/upload/v1795883450/136140-removebg-preview_p8oztj.png"
+                  alt="Howard Homes Logo"
+                  className="h-11 w-11 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E]/40 shadow-sm shrink-0"
+                />
                 <div>
                   <h3 className="font-serif font-extrabold text-lg text-[#0A1D37] dark:text-white">Executive Control Hub</h3>
                   <p className="text-[11px] font-sans text-gray-500 dark:text-slate-400">Howard Homes LLC Administration</p>
@@ -2136,7 +2138,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                     <div key={member.id} className="bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-800 overflow-hidden flex flex-col">
                       <div className="aspect-square bg-gray-100 dark:bg-slate-800 relative group">
                         {member.image ? (
-                          <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                          <img src={member.image} alt={member.name} className="w-full h-full object-cover object-top" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-300">
                             <User className="h-16 w-16" />
@@ -2497,7 +2499,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <img
                         src={idFrontUrl}
                         alt="Driver License Front Side"
-                        className="w-full h-28 object-cover border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
+                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
                         onClick={() => window.open(idFrontUrl, '_blank')}
                       />
                     ) : (
@@ -2521,7 +2523,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <img
                         src={idBackUrl}
                         alt="Driver License Back Side"
-                        className="w-full h-28 object-cover border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
+                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
                         onClick={() => window.open(idBackUrl, '_blank')}
                       />
                     ) : (
@@ -2545,7 +2547,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       <img
                         src={incomeUrl}
                         alt="Paystub Document"
-                        className="w-full h-28 object-cover border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
+                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
                         onClick={() => window.open(incomeUrl, '_blank')}
                       />
                     ) : (
