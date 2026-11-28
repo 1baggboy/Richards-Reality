@@ -1852,6 +1852,13 @@ app.get('/api/logs', checkAdminAuth, (req, res) => {
   res.json(DB.logs);
 });
 
+app.delete('/api/logs', checkAdminAuth, async (_req, res) => {
+  DB.logs = [];
+  saveDatabase();
+  await firestoreBulkSetCollection('logs', []);
+  res.json({ success: true, logs: [] });
+});
+
 // 12. Backup & Restore (Admin only)
 app.get('/api/admin/backup', checkAdminAuth, (req, res) => {
   res.setHeader('Content-Type', 'application/json');

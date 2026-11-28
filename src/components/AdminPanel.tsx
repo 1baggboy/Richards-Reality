@@ -22,6 +22,7 @@ import ActivityHeatmapWidget from './ActivityHeatmapWidget';
 import { auth } from '../lib/firebase';
 import { signOut } from 'firebase/auth';
 import { PrintHeader, PrintFooter, handleImmediatePrint } from './PrintHeaderFooter';
+import { SITE_LOGO_URL } from '../lib/defaultPublicData';
 
 interface AdminPanelProps {
   onClose: () => void;
@@ -87,6 +88,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [isCareerFormOpen, setIsCareerFormOpen] = useState(false);
   const [careerFormData, setCareerFormData] = useState({ id: '', title: '', department: 'Investment Advisory', location: 'San Francisco, CA', type: 'Full-time' as any, description: '', requirements: '' });
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [confirmResetLogs, setConfirmResetLogs] = useState(false);
+  const [isResettingLogs, setIsResettingLogs] = useState(false);
 
   // Password Reset Modal State
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -668,7 +671,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://res.cloudinary.com/dctaerfma/image/upload/v1795883450/136140-removebg-preview_p8oztj.png"
+                  src={SITE_LOGO_URL}
                   alt="Howard Homes Logo"
                   className="h-14 w-14 rounded-full object-contain bg-white p-0.5 border border-[#C5A02E]/40 shadow-sm shrink-0"
                 />
@@ -874,9 +877,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           </button>
 
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-[#C5A02E] flex items-center justify-center font-serif font-bold text-[#0A1D37] text-base shadow-inner">
-              R
-            </div>
+            <img
+              src={SITE_LOGO_URL}
+              alt="Howard Homes Logo"
+              className="h-10 w-10 rounded-full object-contain bg-white p-0.5 shadow-sm ring-1 ring-[#C5A02E]/60 shrink-0"
+            />
             <div>
               <h1 className="font-serif font-bold text-sm tracking-wide text-white flex items-center gap-2">
                 Howard Homes
@@ -2298,21 +2303,83 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           {/* TAB 11: SYSTEM LOGS */}
           {activeTab === 'logs' && (
             <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="pb-4 border-b">
-                <h2 className="font-serif font-bold text-2xl text-[#0A1D37] dark:text-white">System Security & Audit Trail</h2>
-                <p className="text-xs text-gray-500">Comprehensive audit records of all administrative actions and security events.</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b">
+                <div>
+                  <h2 className="font-serif font-bold text-2xl text-[#0A1D37] dark:text-white">System Security & Audit Trail</h2>
+                  <p className="text-xs text-gray-500">Comprehensive audit records of all administrative actions and security events.</p>
+                </div>
+
+                {logs.length > 0 && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    {confirmResetLogs ? (
+                      <>
+                        <span className="text-xs font-semibold text-rose-600">Clear all logs?</span>
+                        <button
+                          type="button"
+                          disabled={isResettingLogs}
+                          onClick={async () => {
+                            setIsResettingLogs(true);
+                            try {
+                              const res = await fetch('/api/logs', {
+                                method: 'DELETE',
+                                headers: { 'Authorization': `Bearer ${token}` },
+                              });
+                              if (res.ok) {
+                                setLogs([]);
+                                setConfirmResetLogs(false);
+                                toastSuccess('System audit logs have been reset to begin afresh.', 'Logs Cleared');
+                              } else {
+                                toastError('Unable to reset system audit logs.', 'Reset Failed');
+                              }
+                            } catch {
+                              toastError('Connection error while resetting logs.', 'Reset Failed');
+                            } finally {
+                              setIsResettingLogs(false);
+                            }
+                          }}
+                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        >
+                          {isResettingLogs ? 'Resetting...' : 'Confirm Reset'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isResettingLogs}
+                          onClick={() => setConfirmResetLogs(false)}
+                          className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmResetLogs(true)}
+                        className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Reset Audit Logs</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="bg-white dark:bg-slate-900 border p-6 font-mono text-xs">
-                <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {logs.map(l => (
-                    <div key={l.id} className="p-2 bg-slate-50 dark:bg-slate-800/50 border-b text-[11px]">
-                      <span className="text-slate-400 mr-3">[{l.timestamp.replace('T', ' ').substring(0, 19)}]</span>
-                      <span className="font-bold text-[#C5A02E] mr-3">{l.action}:</span>
-                      <span className="text-slate-700 dark:text-slate-200">{l.details}</span>
-                    </div>
-                  ))}
-                </div>
+                {logs.length === 0 ? (
+                  <p className="text-center text-gray-500 py-8 font-sans text-xs">
+                    Audit logs are clean. New administrative actions will appear here as they occur.
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {logs.map(l => (
+                      <div key={l.id} className="p-2 bg-slate-50 dark:bg-slate-800/50 border-b text-[11px]">
+                        <span className="text-slate-400 mr-3">[{l.timestamp.replace('T', ' ').substring(0, 19)}]</span>
+                        <span className="font-bold text-[#C5A02E] mr-3">{l.action}:</span>
+                        <span className="text-slate-700 dark:text-slate-200">{l.details}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
