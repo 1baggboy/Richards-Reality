@@ -90,6 +90,9 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [confirmResetLogs, setConfirmResetLogs] = useState(false);
   const [isResettingLogs, setIsResettingLogs] = useState(false);
+  const [confirmResetAdminData, setConfirmResetAdminData] = useState(false);
+  const [isResettingAdminData, setIsResettingAdminData] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   // Password Reset Modal State
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -272,6 +275,34 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
 
   // Status Updates
   const handleUpdateConsultation = async (id: string, updates: Partial<ConsultationRequest>) => {
+    if (isUpdatingStatus) return;
+
+    const target = consultations.find((c) => c.id === id) || (selectedConsultation?.id === id ? selectedConsultation : null);
+    if (target && updates.status) {
+      const alreadyApproved = target.status === 'approved' || Boolean(target.hasBeenApproved);
+      const alreadyCompleted = target.status === 'completed' || Boolean(target.hasBeenCompleted);
+      const alreadyDeclined = target.status === 'cancelled' || target.status === 'rejected' || Boolean(target.hasBeenDeclined);
+
+      if (updates.status === 'approved' && (alreadyApproved || alreadyDeclined)) {
+        toastWarning(
+          alreadyDeclined
+            ? 'Declined or rejected applications cannot be approved.'
+            : 'This application has already been approved.',
+          'Action Locked'
+        );
+        return;
+      }
+      if ((updates.status === 'cancelled' || updates.status === 'rejected') && alreadyDeclined) {
+        toastWarning('This application has already been declined/rejected.', 'Action Locked');
+        return;
+      }
+      if (updates.status === 'completed' && alreadyCompleted) {
+        toastWarning('This application has already been marked completed.', 'Action Locked');
+        return;
+      }
+    }
+
+    setIsUpdatingStatus(true);
     try {
       const res = await fetch(`/api/consultations/${id}`, {
         method: 'PUT',
@@ -281,13 +312,26 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         },
         body: JSON.stringify(updates)
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        toastSuccess(`Consultation record updated successfully.`, `Update Saved`);
+        toastSuccess(
+          updates.status === 'rescheduled'
+            ? 'Information request logged and dispatched.'
+            : 'Consultation record updated successfully.',
+          updates.status === 'rescheduled' ? 'Information Requested' : 'Update Saved'
+        );
+        if (data && data.id) {
+          setSelectedConsultation((prev) => (prev && prev.id === id ? data : prev));
+          setConsultations((prev) => prev.map((c) => (c.id === id ? data : c)));
+        }
         loadAdminData(token!);
-        setSelectedConsultation(null);
+      } else {
+        toastWarning(data.error || 'Action is not permitted for this record status.', 'Action Restricted');
       }
     } catch (err) {
       toastError('Failed to update consultation record.', 'Update Error');
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -862,10 +906,10 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F4F7F9] dark:bg-slate-950 flex flex-col font-sans overflow-hidden animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-[#F4F7F9] dark:bg-slate-950 flex flex-col font-sans overflow-hidden animate-in fade-in duration-200 admin-panel-shell">
       
       {/* --- TOP BAR NAVIGATION --- */}
-      <header className="bg-[#0A1D37] border-b border-[#0A1D37]/20 dark:border-slate-800 text-white h-16 shrink-0 px-4 sm:px-6 flex items-center justify-between shadow-lg">
+      <header className={`bg-[#0A1D37] border-b border-[#0A1D37]/20 dark:border-slate-800 text-white h-16 shrink-0 px-4 sm:px-6 flex items-center justify-between shadow-lg ${(selectedConsultation || selectedSubmission) ? 'no-print' : ''}`}>
         
         {/* Left Brand & Mobile Menu Toggle */}
         <div className="flex items-center gap-3">
@@ -994,7 +1038,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       </header>
 
       {/* --- BODY MAIN LAYOUT --- */}
-      <div className="flex flex-1 overflow-hidden relative">
+      <div className={`flex flex-1 overflow-hidden relative ${(selectedConsultation || selectedSubmission) ? 'no-print' : ''}`}>
         
         {/* --- LEFT SIDEBAR NAVIGATION --- */}
         <aside className={`
@@ -1528,77 +1572,190 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               </div>
 
               {/* VIEW 1: TABLE LIST VIEW */}
-              {consultationViewMode === 'list' && (
-                <div className="bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-800 shadow-sm p-6">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left font-sans text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider border-b border-gray-200 dark:border-slate-700">
-                          <th className="py-3 px-3">Client Profile</th>
-                          <th className="py-3 px-3">Service Specialization</th>
-                          <th className="py-3 px-3">Scheduled Date</th>
-                          <th className="py-3 px-3">Method</th>
-                          <th className="py-3 px-3">Assigned Advisor</th>
-                          <th className="py-3 px-3">Status</th>
-                          <th className="py-3 px-3 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
-                        {consultations
-                          .filter(c => statusFilter === 'all' || c.status === statusFilter)
-                          .map(item => (
-                            <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                              <td className="py-3.5 px-3">
-                                <div className="font-bold text-[#0A1D37] dark:text-white">{item.fullName}</div>
-                                <div className="text-[11px] text-gray-500 dark:text-slate-400">{item.company || 'Individual Client'} • {item.email}</div>
-                                {item.phone && <div className="text-[10px] text-slate-400 font-mono">{item.phone}</div>}
-                              </td>
-                              <td className="py-3.5 px-3 font-semibold text-slate-800 dark:text-slate-200">{item.serviceNeeded}</td>
-                              <td className="py-3.5 px-3 font-mono">
-                                <div className="text-slate-900 dark:text-white font-bold">{item.preferredDate}</div>
-                                <div className="text-[10px] text-slate-400 uppercase">{item.preferredTime}</div>
-                              </td>
-                              <td className="py-3.5 px-3">
-                                <span className="inline-block px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-mono uppercase border border-slate-300 dark:border-slate-700">
+              {consultationViewMode === 'list' && (() => {
+                const filteredConsultations = consultations.filter(
+                  c => statusFilter === 'all' || c.status === statusFilter
+                );
+                const formatListStatus = (status: string) => {
+                  switch (status) {
+                    case 'pending': return 'Pending Review';
+                    case 'approved': return 'Approved';
+                    case 'in_progress': return 'In Progress';
+                    case 'completed': return 'Completed';
+                    case 'rescheduled': return 'Info Requested';
+                    case 'cancelled': return 'Declined';
+                    case 'rejected': return 'Rejected';
+                    case 'archived': return 'Archived';
+                    default: return status;
+                  }
+                };
+                const getStatusBadgeClasses = (status: string) => {
+                  switch (status) {
+                    case 'pending': return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30';
+                    case 'approved': return 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30';
+                    case 'completed': return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
+                    case 'rescheduled': return 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border border-sky-500/30';
+                    case 'cancelled':
+                    case 'rejected': return 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30';
+                    default: return 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700';
+                  }
+                };
+
+                return (
+                  <div className="bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-800 shadow-sm p-3.5 sm:p-5 lg:p-6">
+                    {filteredConsultations.length === 0 ? (
+                      <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                        No consultation or application records match the selected status filter.
+                      </div>
+                    ) : (
+                      <>
+                        {/* Mobile Card Layout */}
+                        <div className="md:hidden space-y-3.5">
+                          {filteredConsultations.map(item => (
+                            <div
+                              key={item.id}
+                              className="border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 p-4 space-y-3"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0 space-y-1">
+                                  <div className="font-bold text-sm text-[#0A1D37] dark:text-white break-words">
+                                    {item.fullName}
+                                  </div>
+                                  <div className="text-[11px] text-slate-600 dark:text-slate-300 break-words">
+                                    {item.company || 'Individual Client'}
+                                  </div>
+                                </div>
+                                <span className={`shrink-0 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${getStatusBadgeClasses(item.status)}`}>
+                                  {formatListStatus(item.status)}
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 text-[11px]">
+                                <div className="col-span-2">
+                                  <span className="block text-[9px] uppercase tracking-wider font-bold text-slate-400">Service Category</span>
+                                  <span className="font-semibold text-slate-800 dark:text-slate-200">{item.serviceNeeded}</span>
+                                </div>
+                                <div>
+                                  <span className="block text-[9px] uppercase tracking-wider font-bold text-slate-400">Scheduled Date</span>
+                                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{item.preferredDate}</span>
+                                  <span className="block text-[10px] font-mono text-slate-400 uppercase">{item.preferredTime}</span>
+                                </div>
+                                <div>
+                                  <span className="block text-[9px] uppercase tracking-wider font-bold text-slate-400">Assigned Advisor</span>
+                                  <span className="text-slate-700 dark:text-slate-300">{item.assignedTo || 'Michael Howard'}</span>
+                                </div>
+                                <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                  <span className="break-all">{item.email}</span>
+                                  {item.phone && <span>{item.phone}</span>}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
+                                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-mono uppercase border border-slate-300 dark:border-slate-700">
                                   {item.consultationMethod || 'virtual'}
                                 </span>
-                              </td>
-                              <td className="py-3.5 px-3 text-slate-600 dark:text-slate-300 text-[11px]">
-                                {item.assignedTo || 'Michael Howard'}
-                              </td>
-                              <td className="py-3.5 px-3">
-                                <span className={`inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                                  item.status === 'pending' ? 'bg-amber-500/20 text-amber-600 border border-amber-500/30' :
-                                  item.status === 'approved' ? 'bg-indigo-500/20 text-indigo-600 border border-indigo-500/30' :
-                                  item.status === 'completed' ? 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30' :
-                                  item.status === 'rescheduled' ? 'bg-blue-500/20 text-blue-600 border border-blue-500/30' :
-                                  'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                                }`}>
-                                  {item.status}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-3 text-right space-x-1.5">
-                                <button
-                                  onClick={() => setSelectedConsultation(item)}
-                                  className="px-2.5 py-1 bg-[#0A1D37] hover:bg-[#071426] text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer"
-                                >
-                                  Review
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteConsultation(item.id)}
-                                  className="p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 cursor-pointer"
-                                  title="Delete Record"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </td>
-                            </tr>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={() => setSelectedConsultation(item)}
+                                    className="px-3 py-1.5 bg-[#0A1D37] hover:bg-[#071426] text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                                  >
+                                    Review
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteConsultation(item.id)}
+                                    className="p-1.5 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 cursor-pointer"
+                                    title="Delete Record"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
                           ))}
-                      </tbody>
-                    </table>
+                        </div>
+
+                        {/* Desktop Structured Table */}
+                        <div className="hidden md:block overflow-x-auto">
+                          <table className="w-full text-left font-sans text-xs border-collapse">
+                            <thead>
+                              <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider border-b border-gray-200 dark:border-slate-700">
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Client Profile</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Service Specialization</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Scheduled Date</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Method</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Assigned Advisor</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold">Status</th>
+                                <th className="py-3.5 px-4 whitespace-nowrap font-bold text-right">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
+                              {filteredConsultations.map(item => (
+                                <tr key={item.id} className="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
+                                  <td className="py-4 px-4 align-top min-w-[230px] max-w-[300px]">
+                                    <div className="space-y-1">
+                                      <div className="font-bold text-[13px] text-[#0A1D37] dark:text-white leading-snug">
+                                        {item.fullName}
+                                      </div>
+                                      <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
+                                        {item.company || 'Individual Client'}
+                                      </div>
+                                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                                        <span className="break-all">{item.email}</span>
+                                        {item.phone && <span className="text-slate-400">{item.phone}</span>}
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td className="py-4 px-4 align-top min-w-[160px]">
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200 leading-snug block">
+                                      {item.serviceNeeded}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-4 align-top whitespace-nowrap font-mono">
+                                    <div className="space-y-1">
+                                      <div className="text-slate-900 dark:text-white font-bold">{item.preferredDate}</div>
+                                      <div className="text-[10px] text-slate-500 uppercase">{item.preferredTime}</div>
+                                    </div>
+                                  </td>
+                                  <td className="py-4 px-4 align-top whitespace-nowrap">
+                                    <span className="inline-block px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-mono uppercase border border-slate-300 dark:border-slate-700">
+                                      {item.consultationMethod || 'virtual'}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-4 align-top min-w-[150px] text-slate-600 dark:text-slate-300 text-[11px] leading-snug">
+                                    {item.assignedTo || 'Michael Howard'}
+                                  </td>
+                                  <td className="py-4 px-4 align-top whitespace-nowrap">
+                                    <span className={`inline-block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${getStatusBadgeClasses(item.status)}`}>
+                                      {formatListStatus(item.status)}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-4 align-top whitespace-nowrap text-right">
+                                    <div className="inline-flex items-center justify-end gap-2">
+                                      <button
+                                        onClick={() => setSelectedConsultation(item)}
+                                        className="px-3 py-1.5 bg-[#0A1D37] hover:bg-[#071426] text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                                      >
+                                        Review
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteConsultation(item.id)}
+                                        className="p-1.5 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/30 border border-transparent hover:border-rose-200 dark:hover:border-rose-900/40 cursor-pointer transition-colors"
+                                        title="Delete Record"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* VIEW 2: INTERACTIVE CALENDAR GRID */}
               {consultationViewMode === 'calendar' && (
@@ -2424,6 +2581,80 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   Save Global Parameters
                 </button>
               </div>
+
+              <div className="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/40 p-6 space-y-3 text-xs font-sans">
+                <div>
+                  <h3 className="font-serif font-bold text-base text-[#0A1D37] dark:text-white">Reset Administrative Records</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Clear all applicant submissions, incoming schedule bookings, Draft &amp; Progress entries, Client CRM Directory records, alerts, and audit logs to start afresh at zero.
+                  </p>
+                </div>
+
+                {confirmResetAdminData ? (
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <span className="text-xs font-semibold text-rose-600">
+                      Confirm permanent reset of all applicant, CRM, draft, and schedule data?
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isResettingAdminData}
+                      onClick={async () => {
+                        setIsResettingAdminData(true);
+                        try {
+                          const res = await fetch('/api/admin/reset', {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                          });
+                          if (res.ok) {
+                            setConsultations([]);
+                            setDrafts([]);
+                            setUsers([]);
+                            setCommunications([]);
+                            setFollowups([]);
+                            setNotifications([]);
+                            setMessages([]);
+                            setApplications([]);
+                            setSubscribers([]);
+                            setLogs([]);
+                            setSelectedConsultation(null);
+                            setSelectedUser(null);
+                            setSelectedSubmission(null);
+                            setConfirmResetAdminData(false);
+                            toastSuccess('All admin metrics, CRM records, drafts, and schedules have been reset to zero.', 'Admin Reset Complete');
+                          } else {
+                            const err = await res.json().catch(() => ({}));
+                            toastError(err.error || 'Failed to reset administrative data.', 'Reset Failed');
+                          }
+                        } catch {
+                          toastError('Network error while resetting administrative data.', 'Reset Failed');
+                        } finally {
+                          setIsResettingAdminData(false);
+                        }
+                      }}
+                      className="px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      {isResettingAdminData ? 'Resetting...' : 'Yes, Reset to Zero'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isResettingAdminData}
+                      onClick={() => setConfirmResetAdminData(false)}
+                      className="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetAdminData(true)}
+                    className="px-4 py-2 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Reset Admin Data to Zero</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -2441,49 +2672,176 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
           return null;
         };
 
+        const parseConsultationSections = (rawText?: string) => {
+          if (!rawText || !rawText.trim()) return [];
+          const cleaned = rawText
+            .replace(/DOCUMENT_ATTACHMENTS_METADATA:[\s\S]*/i, '')
+            .replace(/\[ATTACHMENT_[A-Z0-9_]+:[^\]]*\]/g, '')
+            .replace(/OFFICIAL RESIDENTIAL RENTAL APPLICATION DOSSIER/gi, 'OFFICIAL RESIDENTIAL RENTAL APPLICATION')
+            .trim();
+
+          if (!cleaned) return [];
+
+          type ParsedSection = {
+            title: string;
+            fields: { label: string; value: string }[];
+            notes: string[];
+          };
+
+          const toTitleCase = (str: string) =>
+            str
+              .toLowerCase()
+              .replace(/\b\w/g, (ch) => ch.toUpperCase())
+              .replace(/\bSsn\b/g, 'SSN')
+              .replace(/\bId\b/g, 'ID');
+
+          const sections: ParsedSection[] = [];
+          let current: ParsedSection | null = null;
+
+          const ensureSection = (title: string) => {
+            if (!current || current.title !== title) {
+              current = { title, fields: [], notes: [] };
+              sections.push(current);
+            }
+            return current;
+          };
+
+          const lines = cleaned.split(/\r?\n/);
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) continue;
+
+            // Single-line PROPERTY REQUESTED: <value>
+            const propMatch = line.match(/^PROPERTY REQUESTED:\s*(.+)$/i);
+            if (propMatch) {
+              const sec = ensureSection('Property & Lease Selection');
+              const val = propMatch[1].trim();
+              const moveInMatch = val.match(/^(.*?)\s*\(Move-in:\s*(.*?),\s*Term:\s*(.*?)\)\s*$/i);
+              if (moveInMatch) {
+                sec.fields.push(
+                  { label: 'Property Requested', value: moveInMatch[1].trim() },
+                  { label: 'Desired Move-In Date', value: moveInMatch[2].trim() },
+                  { label: 'Lease Term', value: moveInMatch[3].trim() }
+                );
+              } else {
+                sec.fields.push({ label: 'Property Requested', value: val });
+              }
+              continue;
+            }
+
+            // Pure uppercase section heading ending with ':'
+            if (/^[A-Z0-9\s&/\-]+:$/.test(line)) {
+              ensureSection(toTitleCase(line.slice(0, -1).trim()));
+              continue;
+            }
+
+            const targetSection = current || ensureSection('Client Submission Details');
+            const segments = line.split(/\s*\|\s*/).filter(Boolean);
+
+            for (const segment of segments) {
+              const colonIndex = segment.indexOf(':');
+              if (colonIndex > 0 && colonIndex < 42) {
+                const label = segment.slice(0, colonIndex).trim();
+                const value = segment.slice(colonIndex + 1).trim();
+                if (label && value) {
+                  targetSection.fields.push({ label, value });
+                  continue;
+                }
+              }
+              targetSection.notes.push(segment);
+            }
+          }
+
+          return sections.filter((s) => s.fields.length > 0 || s.notes.length > 0);
+        };
+
         const idFrontUrl = extractAttachmentUrl(selectedConsultation.message, 'ATTACHMENT_ID_FRONT');
         const idBackUrl = extractAttachmentUrl(selectedConsultation.message, 'ATTACHMENT_ID_BACK');
         const incomeUrl = extractAttachmentUrl(selectedConsultation.message, 'ATTACHMENT_INCOME');
+        const isRentalApplication =
+          selectedConsultation.serviceNeeded === 'Residential Rental Application' ||
+          Boolean(selectedConsultation.message?.includes('OFFICIAL RESIDENTIAL RENTAL APPLICATION'));
+        const hasAnyAttachment = Boolean(isRentalApplication || idFrontUrl || idBackUrl || incomeUrl);
+        const parsedSections = parseConsultationSections(selectedConsultation.message);
+        const displayedSections = parsedSections.filter(
+          (section, idx) => !(idx === 0 && section.title === 'Property & Lease Selection')
+        );
+
+        const statusBadgeMap: Record<string, { label: string; classes: string }> = {
+          pending: { label: 'Pending Review', classes: 'bg-amber-50 text-amber-800 border-amber-200' },
+          approved: { label: 'Approved', classes: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+          completed: { label: 'Completed', classes: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+          rescheduled: { label: 'Information Requested', classes: 'bg-sky-50 text-sky-800 border-sky-200' },
+          cancelled: { label: 'Declined / Closed', classes: 'bg-rose-50 text-rose-800 border-rose-200' },
+        };
+        const statusMeta = statusBadgeMap[selectedConsultation.status] || {
+          label: selectedConsultation.status,
+          classes: 'bg-slate-100 text-slate-700 border-slate-300',
+        };
+
+        const extractPremisesAddress = () => {
+          const propSection = parsedSections.find((s) => s.title === 'Property & Lease Selection');
+          const propField = propSection?.fields.find((f) => f.label === 'Property Requested');
+          if (propField?.value) return propField.value;
+          const companyVal = selectedConsultation.company?.trim();
+          if (companyVal) {
+            const wrapped = companyVal.match(/^Rental Applicant\s*\((.+)\)$/i);
+            return wrapped ? wrapped[1].trim() : companyVal;
+          }
+          return 'Not Provided';
+        };
+        const premisesAddress = extractPremisesAddress();
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#0A1D37]/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-800 p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto space-y-4 font-sans text-xs animate-in zoom-in-95 duration-200 print:max-h-none print:overflow-visible print:border-none print:shadow-none print:p-0">
+          <div className="fixed inset-0 z-50 bg-[#0A1D37]/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6 print-modal-backdrop">
+            <div className="bg-white border border-slate-300 p-4 sm:p-6 md:p-8 max-w-4xl w-full min-w-0 max-h-[92dvh] overflow-y-auto overflow-x-hidden space-y-5 sm:space-y-6 font-sans text-xs shadow-2xl animate-in zoom-in-95 duration-200 print-modal-only print:max-h-none print:overflow-visible print:border-none print:shadow-none print:p-0">
               
-              {/* Structured Print Header (Visible strictly when printing) */}
+              {/* 1. Structured Print Header (Visible strictly when printing) */}
               <PrintHeader 
-                title={selectedConsultation.serviceNeeded === 'Residential Rental Application' || selectedConsultation.message?.includes('OFFICIAL RESIDENTIAL RENTAL APPLICATION')
+                title={isRentalApplication
                   ? "Official Residential Rental Housing Application Record"
                   : "Client Real Estate Advisory & Consultation Record"
                 }
-                subtitle={`Client / Applicant: ${selectedConsultation.fullName} • Entity: ${selectedConsultation.company || 'Individual'}`}
+                subtitle={`Applicant: ${selectedConsultation.fullName} • Premises: ${premisesAddress}`}
                 referenceNumber={selectedConsultation.refNumber || selectedConsultation.id}
                 documentType="Administrative Property Record"
+                settings={settings || undefined}
               />
 
-              <div className="flex justify-between items-start border-b pb-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] uppercase font-bold text-[#C5A02E] font-mono">Record ID: {selectedConsultation.refNumber || selectedConsultation.id}</span>
-                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 bg-indigo-500/20 text-indigo-600 dark:text-indigo-400">
-                      Status: {selectedConsultation.status}
+              {/* 2. Executive Record Header Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-[#0A1D37]/15 pb-4 min-w-0">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#0A1D37] bg-[#C5A02E]/15 border border-[#C5A02E]/40 px-2.5 py-0.5 font-mono break-all">
+                      Record ID: {selectedConsultation.refNumber || selectedConsultation.id}
                     </span>
+                    <span className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 border ${statusMeta.classes}`}>
+                      Status: {statusMeta.label}
+                    </span>
+                    {selectedConsultation.createdAt && (
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        Logged: {selectedConsultation.createdAt.split('T')[0]}
+                      </span>
+                    )}
                   </div>
-                  <h3 className="font-serif font-bold text-xl text-[#0A1D37] dark:text-white">
-                    {selectedConsultation.serviceNeeded === 'Residential Rental Application' || selectedConsultation.message?.includes('OFFICIAL RESIDENTIAL RENTAL APPLICATION')
+                  <h3 className="font-serif font-bold text-lg sm:text-2xl text-[#0A1D37] tracking-tight break-words">
+                    {isRentalApplication
                       ? 'Official Housing Application Record & Client Form Data'
                       : 'Client Consultation Briefing Record'
                     }
                   </h3>
                 </div>
-                <div className="no-print flex items-center gap-2">
-                <button
+
+                <div className="no-print flex flex-wrap items-center gap-2 shrink-0 self-start">
+                  <button
+                    type="button"
                     onClick={(e) => {
                       setIsPrintingRecord(true);
                       handleImmediatePrint(e, () => setIsPrintingRecord(false));
                       setTimeout(() => setIsPrintingRecord(false), 1500);
                     }}
                     disabled={isPrintingRecord}
-                    className="px-3 py-1.5 bg-[#0A1D37] hover:bg-slate-800 active:scale-[0.98] text-[#C5A02E] font-bold text-xs uppercase flex items-center gap-1.5 cursor-pointer shadow-sm border border-[#C5A02E]/30 disabled:opacity-80"
+                    className="px-3.5 sm:px-4 py-2 bg-[#0A1D37] hover:bg-slate-800 active:scale-[0.98] text-[#C5A02E] font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm border border-[#C5A02E]/40 disabled:opacity-80"
                     title="Print Application Status (Instant PDF)"
                   >
                     {isPrintingRecord ? (
@@ -2498,172 +2856,278 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                       </>
                     )}
                   </button>
-                  <button onClick={() => setSelectedConsultation(null)} className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                    <X className="h-5 w-5 text-gray-500" />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedConsultation(null)}
+                    aria-label="Close application record"
+                    className="p-2 border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-[#0A1D37] cursor-pointer transition-colors"
+                  >
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Main Fields Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 border text-xs">
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Applicant / Client Name</p>
-                  <p className="font-bold text-[#0A1D37] dark:text-white">{selectedConsultation.fullName}</p>
+              {/* 3. Primary Applicant Overview Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 bg-slate-50 border border-slate-200 border-l-4 border-l-[#C5A02E] p-3.5 sm:p-5 text-xs w-full min-w-0 print-section-card">
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Applicant Name</p>
+                  <p className="font-bold text-xs sm:text-sm text-[#0A1D37] break-words [overflow-wrap:anywhere]">{selectedConsultation.fullName}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Company / Entity</p>
-                  <p className="font-bold text-[#0A1D37] dark:text-white">{selectedConsultation.company || 'Individual Applicant'}</p>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Premises Address</p>
+                  <p className="font-semibold text-xs sm:text-sm text-[#0A1D37] break-words [overflow-wrap:anywhere]">{premisesAddress}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Email Address</p>
-                  <p className="font-mono text-slate-800 dark:text-slate-200">{selectedConsultation.email}</p>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Email Address</p>
+                  <p className="font-mono text-xs text-slate-800 break-all [overflow-wrap:anywhere]">{selectedConsultation.email}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Contact Phone</p>
-                  <p className="font-mono text-slate-800 dark:text-slate-200">{selectedConsultation.phone || 'N/A'}</p>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Contact Phone</p>
+                  <p className="font-mono text-xs text-slate-800 break-words">{selectedConsultation.phone || 'N/A'}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Service Category</p>
-                  <p className="font-bold text-[#C5A02E]">{selectedConsultation.serviceNeeded}</p>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Service Category</p>
+                  <p className="font-bold text-xs text-[#C5A02E] break-words">{selectedConsultation.serviceNeeded}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] text-gray-500 uppercase font-bold">Submission Date</p>
-                  <p className="font-mono">{selectedConsultation.preferredDate} ({selectedConsultation.preferredTime || '10:00 AM'})</p>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">
+                    {isRentalApplication ? 'Target Move-In / Logged Date' : 'Preferred Briefing Date'}
+                  </p>
+                  <p className="font-mono text-xs text-slate-800 break-words">
+                    {selectedConsultation.preferredDate} ({selectedConsultation.preferredTime || '10:00 AM'})
+                  </p>
                 </div>
               </div>
 
-              {/* Complete Client Submitted Form Data Preview */}
-              {selectedConsultation.message && (
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border space-y-2">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Client Form Field Transmittal Record</p>
-                    <span className="text-[10px] text-[#C5A02E] font-semibold">Complete Unabridged Client Form Fields</span>
+              {/* 4. Structured Client Submitted Form Data */}
+              {displayedSections.length > 0 && (
+                <div className="bg-slate-50/70 border border-slate-200 p-3.5 sm:p-5 space-y-4 w-full min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200 pb-2.5 min-w-0">
+                    <p className="text-[11px] text-[#0A1D37] uppercase font-bold tracking-wider">
+                      Client Form Field Transmittal Record
+                    </p>
+                    <span className="text-[10px] text-[#C5A02E] font-bold uppercase tracking-wider">
+                      Complete Verified Application Dossier
+                    </span>
                   </div>
-                  <div className="bg-white dark:bg-slate-900 p-4 border text-xs text-slate-800 dark:text-slate-200 font-mono whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">
-                    {selectedConsultation.message}
+
+                  <div className="space-y-4 w-full min-w-0">
+                    {displayedSections.map((section, secIdx) => (
+                      <div
+                        key={`${section.title}-${secIdx}`}
+                        className="bg-white border border-slate-200 shadow-xs print-section-card w-full min-w-0"
+                      >
+                        <div className="bg-[#0A1D37]/[0.03] px-3.5 sm:px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 min-w-0">
+                          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0A1D37] flex items-center gap-2 min-w-0 break-words">
+                            <span className="h-1.5 w-1.5 bg-[#C5A02E] inline-block shrink-0" />
+                            <span>{section.title}</span>
+                          </h4>
+                          <span className="text-[9px] font-mono text-slate-400 uppercase shrink-0">
+                            Section 0{secIdx + 1}
+                          </span>
+                        </div>
+
+                        {section.fields.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-3 p-3.5 sm:p-4 w-full min-w-0">
+                            {section.fields.map((field, fIdx) => (
+                              <div key={`${field.label}-${fIdx}`} className="space-y-0.5 min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                                  {field.label}
+                                </p>
+                                <p className="text-xs font-semibold text-[#0A1D37] break-words [overflow-wrap:anywhere] leading-snug">
+                                  {field.value}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {section.notes.length > 0 && (
+                          <div className={`px-4 py-3 text-xs text-slate-700 leading-relaxed space-y-1.5 ${section.fields.length > 0 ? 'border-t border-slate-100 bg-slate-50/50' : ''}`}>
+                            {section.notes.map((note, nIdx) => (
+                              <p key={nIdx} className="whitespace-pre-wrap break-words">{note}</p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
 
-              {/* Uploaded Document Attachments & Image Verification Gallery */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border space-y-3">
-                <div className="flex items-center justify-between border-b border-gray-200 dark:border-slate-700 pb-2">
-                  <p className="text-[10px] text-[#C5A02E] uppercase font-bold tracking-wider">
-                    Uploaded Document Attachments & Image Verification Gallery
-                  </p>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> 256-Bit Encrypted Files Verified
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* Driver's License Front */}
-                  <div className="p-3 bg-white dark:bg-slate-900 border space-y-2 text-center">
-                    <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 uppercase">
-                      Driver's License (Front Side)
-                    </div>
-                    {idFrontUrl ? (
-                      <img
-                        src={idFrontUrl}
-                        alt="Driver License Front Side"
-                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => window.open(idFrontUrl, '_blank')}
-                      />
-                    ) : (
-                      <div className="h-28 bg-slate-100 dark:bg-slate-800 border-2 border-dashed flex flex-col items-center justify-center p-2 text-center text-slate-500">
-                        <Paperclip className="h-6 w-6 text-[#C5A02E] mb-1" />
-                        <span className="text-[10px] font-bold">Front ID Image Attached</span>
-                        <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">Supporting File #1</span>
-                      </div>
-                    )}
-                    <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase">
-                      ID Front Verified
+              {/* 5. Uploaded Document Attachments & Image Verification Gallery */}
+              {hasAnyAttachment && (
+                <div className="p-4 sm:p-5 bg-slate-50 border border-slate-200 space-y-3 print-section-card">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                    <p className="text-[11px] text-[#0A1D37] uppercase font-bold tracking-wider">
+                      Uploaded Document Attachments & Verification Gallery
+                    </p>
+                    <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> 256-Bit Encrypted Files Verified
                     </span>
                   </div>
 
-                  {/* Driver's License Back */}
-                  <div className="p-3 bg-white dark:bg-slate-900 border space-y-2 text-center">
-                    <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 uppercase">
-                      Driver's License (Back Side)
-                    </div>
-                    {idBackUrl ? (
-                      <img
-                        src={idBackUrl}
-                        alt="Driver License Back Side"
-                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => window.open(idBackUrl, '_blank')}
-                      />
-                    ) : (
-                      <div className="h-28 bg-slate-100 dark:bg-slate-800 border-2 border-dashed flex flex-col items-center justify-center p-2 text-center text-slate-500">
-                        <Paperclip className="h-6 w-6 text-[#C5A02E] mb-1" />
-                        <span className="text-[10px] font-bold">Back ID Image Attached</span>
-                        <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">Supporting File #2</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Driver's License Front */}
+                    <div className="p-3 bg-white border border-slate-200 space-y-2 text-center flex flex-col justify-between">
+                      <div className="text-[10px] font-bold text-[#0A1D37] uppercase tracking-wide">
+                        Driver's License (Front Side)
                       </div>
-                    )}
-                    <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase">
-                      ID Back Verified
-                    </span>
-                  </div>
+                      {idFrontUrl ? (
+                        <img
+                          src={idFrontUrl}
+                          alt="Driver License Front Side"
+                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => window.open(idFrontUrl, '_blank')}
+                        />
+                      ) : (
+                        <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
+                          <Paperclip className="h-5 w-5 text-[#C5A02E] mb-1" />
+                          <span className="text-[10px] font-bold">Front ID Image Attached</span>
+                          <span className="text-[9px] text-emerald-700 font-mono">Supporting File #1</span>
+                        </div>
+                      )}
+                      <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-700 text-[9px] font-bold uppercase">
+                        ID Front Verified
+                      </span>
+                    </div>
 
-                  {/* Proof of Income (Paystubs) */}
-                  <div className="p-3 bg-white dark:bg-slate-900 border space-y-2 text-center">
-                    <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 uppercase">
-                      Proof of Income (Paystubs)
-                    </div>
-                    {incomeUrl ? (
-                      <img
-                        src={incomeUrl}
-                        alt="Paystub Document"
-                        className="w-full aspect-[16/10] object-contain bg-slate-50 border shadow-sm cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => window.open(incomeUrl, '_blank')}
-                      />
-                    ) : (
-                      <div className="h-28 bg-slate-100 dark:bg-slate-800 border-2 border-dashed flex flex-col items-center justify-center p-2 text-center text-slate-500">
-                        <FileText className="h-6 w-6 text-[#C5A02E] mb-1" />
-                        <span className="text-[10px] font-bold">Paystub Doc Attached</span>
-                        <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">Supporting File #3</span>
+                    {/* Driver's License Back */}
+                    <div className="p-3 bg-white border border-slate-200 space-y-2 text-center flex flex-col justify-between">
+                      <div className="text-[10px] font-bold text-[#0A1D37] uppercase tracking-wide">
+                        Driver's License (Back Side)
                       </div>
-                    )}
-                    <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase">
-                      Income Doc Verified
-                    </span>
+                      {idBackUrl ? (
+                        <img
+                          src={idBackUrl}
+                          alt="Driver License Back Side"
+                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => window.open(idBackUrl, '_blank')}
+                        />
+                      ) : (
+                        <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
+                          <Paperclip className="h-5 w-5 text-[#C5A02E] mb-1" />
+                          <span className="text-[10px] font-bold">Back ID Image Attached</span>
+                          <span className="text-[9px] text-emerald-700 font-mono">Supporting File #2</span>
+                        </div>
+                      )}
+                      <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-700 text-[9px] font-bold uppercase">
+                        ID Back Verified
+                      </span>
+                    </div>
+
+                    {/* Proof of Income (Paystubs) */}
+                    <div className="p-3 bg-white border border-slate-200 space-y-2 text-center flex flex-col justify-between">
+                      <div className="text-[10px] font-bold text-[#0A1D37] uppercase tracking-wide">
+                        Proof of Income (Paystubs)
+                      </div>
+                      {incomeUrl ? (
+                        <img
+                          src={incomeUrl}
+                          alt="Paystub Document"
+                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => window.open(incomeUrl, '_blank')}
+                        />
+                      ) : (
+                        <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
+                          <FileText className="h-5 w-5 text-[#C5A02E] mb-1" />
+                          <span className="text-[10px] font-bold">Paystub Doc Attached</span>
+                          <span className="text-[9px] text-emerald-700 font-mono">Supporting File #3</span>
+                        </div>
+                      )}
+                      <span className="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-700 text-[9px] font-bold uppercase">
+                        Income Doc Verified
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Quick Actions & Status Changes */}
-              <div className="space-y-3 pt-3 border-t">
-                <label className="text-[10px] font-bold text-gray-500 uppercase block">Update Administrative Record Status</label>
-                <div className="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <button
-                    onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'approved' })}
-                    className="py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] uppercase cursor-pointer"
-                  >
-                    Approve Application
-                  </button>
-                  <button
-                    onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'completed' })}
-                    className="py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] uppercase cursor-pointer"
-                  >
-                    Mark Completed
-                  </button>
-                  <button
-                    onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'rescheduled' })}
-                    className="py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] uppercase cursor-pointer"
-                  >
-                    Request Information
-                  </button>
-                  <button
-                    onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'cancelled' })}
-                    className="py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] uppercase cursor-pointer"
-                  >
-                    Decline / Reject
-                  </button>
-                </div>
-              </div>
+              {/* 6. Quick Actions & Status Changes (Screen Only) */}
+              {(() => {
+                const isAlreadyApproved =
+                  selectedConsultation.status === 'approved' || Boolean(selectedConsultation.hasBeenApproved);
+                const isAlreadyCompleted =
+                  selectedConsultation.status === 'completed' || Boolean(selectedConsultation.hasBeenCompleted);
+                const isAlreadyDeclined =
+                  selectedConsultation.status === 'cancelled' ||
+                  selectedConsultation.status === 'rejected' ||
+                  Boolean(selectedConsultation.hasBeenDeclined);
 
-              {/* Structured Print Footer (Visible strictly when printing) */}
-              <PrintFooter />
+                const isApproveDisabled = isUpdatingStatus || isAlreadyApproved || isAlreadyDeclined;
+                const isCompleteDisabled = isUpdatingStatus || isAlreadyCompleted;
+                const isRequestInfoDisabled = isUpdatingStatus;
+                const isDeclineDisabled = isUpdatingStatus || isAlreadyDeclined;
+
+                return (
+                  <div className="no-print space-y-3 pt-4 border-t border-slate-200">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                      Update Administrative Record Status
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={isApproveDisabled}
+                        onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'approved' })}
+                        title={
+                          isAlreadyDeclined
+                            ? 'Locked: Declined applications cannot be approved'
+                            : isAlreadyApproved
+                              ? 'Locked: Application has already been approved'
+                              : 'Approve this application'
+                        }
+                        className="py-2.5 px-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:border disabled:border-slate-300 text-white font-bold text-[10px] uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isAlreadyDeclined
+                          ? 'Approval Locked'
+                          : isAlreadyApproved
+                            ? 'Already Approved'
+                            : 'Approve Application'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isCompleteDisabled}
+                        onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'completed' })}
+                        title={
+                          isAlreadyCompleted
+                            ? 'Locked: Application has already been marked completed'
+                            : 'Mark this application as completed'
+                        }
+                        className="py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:border disabled:border-slate-300 text-white font-bold text-[10px] uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isAlreadyCompleted ? 'Marked Completed' : 'Mark Completed'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isRequestInfoDisabled}
+                        onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'rescheduled' })}
+                        title="Request additional information from the applicant (can be used multiple times)"
+                        className="py-2.5 px-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+                      >
+                        {selectedConsultation.infoRequestCount && selectedConsultation.infoRequestCount > 0
+                          ? `Request Information (${selectedConsultation.infoRequestCount})`
+                          : 'Request Information'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDeclineDisabled}
+                        onClick={() => handleUpdateConsultation(selectedConsultation.id, { status: 'cancelled' })}
+                        title={
+                          isAlreadyDeclined
+                            ? 'Locked: Application has already been declined/rejected'
+                            : 'Decline or reject this application'
+                        }
+                        className="py-2.5 px-2 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:border disabled:border-slate-300 text-white font-bold text-[10px] uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isAlreadyDeclined ? 'Already Declined' : 'Decline / Reject'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 7. Structured Print Footer (Visible strictly when printing) */}
+              <PrintFooter settings={settings || undefined} />
 
             </div>
           </div>

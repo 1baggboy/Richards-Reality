@@ -1,86 +1,92 @@
 {
   "settings": {
-    "seo": {
-      "openGraphImage": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&h=630&q=80",
-      "metaTitle": "Howard Homes LLC | Elite Corporate Real Estate Advisory & Valuation",
-      "metaDescription": "Howard Homes LLC is a premier corporate real estate consultancy. We provide investment advisory, property valuation, documentation, and facility management with absolute integrity."
+    "social": {
+      "twitter": "https://twitter.com/howardhomes",
+      "instagram": "https://instagram.com/howardhomes",
+      "facebook": "https://facebook.com/howardhomes",
+      "linkedin": "https://linkedin.com/company/howardhomes"
+    },
+    "general": {
+      "googleMapIframe": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.7853689405024!2d-122.40487002422204!3d37.79517597198124!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808580f49d8c3667%3A0x7d87f73cfeb88ec3!2sTransamerica%20Pyramid!5e0!3m2!1sen!2sus!4v1710000000000!5m2!1sen!2sus",
+      "workingHours": "Mon - Fri: 8:00 AM - 6:00 PM (PST), Sat: By Appointment",
+      "whatsappNumber": "18005550190",
+      "address": "1995 Woodlake Dr, Orange Park, FL 32003, USA",
+      "email": "consultation.howardhomes@hotmail.com",
+      "companyName": "Howard Homes LLC",
+      "phone": "+1 (800) 555-0190"
     },
     "content": {
-      "missionCoreHeadline": "Our Core Mission",
       "missionHeadline": "Our Mission & Vision",
-      "teamSubheadline": "Bespoke transactional advisors, RICS chartered valuations surveyors, and municipal zoning advocates forming the core of Howard Homes LLC.",
       "missionText": "How Howard Homes LLC builds trust and sets premium standards across California's real estate domains.",
-      "contactSubheadline": "Schedule a confidential briefing with our senior partners to discuss your corporate real estate objectives.",
-      "privacyPolicyText": "At Howard Homes LLC, we recognize that privacy and data security are paramount for our institutional, corporate, and private capital clients. This Privacy Policy outlines our uncompromising standards regarding the collection, protection, and processing of information across our digital platforms and advisory consultations.\n\n1. Information Collection & Purpose\nWe collect information strictly necessary for the execution of professional real estate advisory, certified valuations, and consultation bookings. This includes corporate contact identifiers (names, corporate emails, telephone numbers), property verification parameters, and encrypted authentication records. We do not engage in unauthorized profiling, behavioral tracking, or commercial data aggregation.\n\n2. Security & Encryption Standards\nAll data transmitted via our encrypted web portals, application forms, and consultation schedulers is protected using robust transport layer security (TLS) encryption and secure server sandboxing. Physical and digital records are stored in restricted-access environments compliant with California data privacy standards and federal security guidelines.\n\n3. Confidentiality & Non-Disclosure\nClient engagements are bound by strict professional privilege. Financial records, zoning inquiries, valuation drafts, and personal identification documents uploaded during application processes are accessible solely by authorized senior advisory personnel and are never sold, rented, or distributed to third-party marketing entities.\n\n4. Client Rights & Inquiries\nClients retain full rights to request access to, correction of, or permanent deletion of their archived submission records. For privacy inquiries or data compliance requests, contact our Compliance Officer at consultation.howardhomes@hotmail.com.",
-      "aboutPageMessageText": "Our commitment to excellence is unwavering. We navigate the complexities of the real estate market to deliver actionable insights and structural resilience for our clients.",
-      "missionCoreText": "To provide impartial, highly analytical, and strategic real estate advisory services that protect and enhance our clients' corporate assets and investment portfolios.",
-      "footerText": "Howard Homes LLC operates as an accredited commercial advisory firm. All client engagement agreements are subjected to standard California municipal oversight and financial disclosure procedures. This website serves purely as a corporate informational directory.",
       "aboutHeadline": "The Standard of Commercial Excellence",
-      "teamHeadline": "Meet Our Professional Team",
-      "heroImage": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80",
-      "servicesSubheadline": "Our expertise spans across critical corporate real estate functions, maximizing portfolio performance.",
-      "missionApproachText": "We employ advanced cash flow underwriting models and strict adherence to international valuation standards to deliver precise, defensible asset pricing.",
-      "aboutPageStoryHeadline": "Our Legacy",
-      "cookiePolicyText": "Howard Homes LLC maintains a transparent and conservative approach to digital cookies and session tracking, ensuring absolute user confidentiality.\n\n1. Essential Session Cookies\nOur website utilizes strictly essential session tokens and authentication cookies necessary for core platform security, administrative login verification, and seamless navigation across secure portals. These cookies do not track individual browsing habits across external websites.\n\n2. Absence of Tracking Pixels & Advertising Cookies\nWe do not deploy third-party advertising cookies, behavioral tracking pixels, social media remarketing tags, or commercial monetization scripts. Your visit to our corporate directory remains completely confidential and unmonitored by external data brokers.\n\n3. Managing Cookie Preferences\nUsers may configure their web browser settings to block or delete cookies; however, disabling essential session cookies may restrict access to secure administrative modules and client portal verification tools.",
-      "careersHeadline": "Career Opportunities",
-      "missionCommitmentText": "We maintain absolute independence. By refusing to engage in brokerage or property management, we eliminate conflicts of interest, ensuring our advice is purely objective.",
-      "missionCommitmentHeadline": "Client Commitment",
-      "disclaimerText": "The financial analyses, market insights, valuation estimates, and regulatory summaries published by Howard Homes LLC are subject to ongoing economic shifts, commercial real estate market volatility, and municipal regulatory updates.\n\n1. No Guarantee of Future Yields\nPast market performance, historical capitalization rates, and theoretical investment underwriting models do not guarantee future yields, asset valuations, or investment returns. Real estate investments carry inherent market risks requiring individualized due diligence.\n\n2. Professional Verification Required\nAdvisory briefings, zoning audits, and preliminary valuation summaries do not substitute for formal, certified RICS Red Book appraisals or legal counsel. Clients are strictly advised to commission custom site-specific surveys and formal contractual engagements prior to committing capital.",
-      "servicesHeadline": "Strategic Consulting Portfolios",
-      "missionVisionHeadline": "Market Vision",
-      "termsOfServiceText": "Welcome to the Howard Homes LLC corporate website and advisory directory. By accessing, browsing, or utilizing our digital platforms, you agree to comply with and be bound by the following comprehensive Terms of Service.\n\n1. Corporate Informational Purpose\nThe materials, research briefs, valuation methodologies, and advisory frameworks presented on this website serve purely as professional corporate informational guides. Accessing this site does not establish a formal advisory relationship, fiduciary obligation, or contractual retainer until a formal engagement letter or retainer agreement is executed in writing by authorized officers of Howard Homes LLC.\n\n2. Intellectual Property Rights\nAll proprietary content, brand emblems, analytical frameworks, graphical layouts, and written briefs published on this platform are the exclusive intellectual property of Howard Homes LLC. Unauthorized reproduction, republication, or commercial dissemination is strictly prohibited under federal copyright laws.\n\n3. Fiduciary Independence & Scope\nHoward Homes LLC operates strictly as an independent corporate advisory and valuation consultancy. We maintain an uncompromising structural boundary: we do not operate retail brokerage lists, commercial property rental portfolios, or open marketplace listing platforms. All advice provided is impartial, objective, and free from brokerage conflicts of interest.\n\n4. Limitation of Liability\nHoward Homes LLC, its managing partners, and chartered surveyors shall not be held liable for any direct, indirect, incidental, or consequential damages arising from the use of, or reliance upon, informational briefs or preliminary underwriting models provided herein without direct professional verification.",
-      "aboutText": "Howard Homes LLC serves the elite echelons of corporate real estate. Our firm provides uncompromising analytical precision, from RICS-certified valuations to facility management consultation. We prioritize data-driven strategies, securing optimal transaction values while navigating complex regulatory landscapes.",
-      "aboutPageStoryText": "Founded on the principles of integrity and analytical rigor, Howard Homes LLC has spent over two decades advising institutional investors, family offices, and multinational corporations on their most complex real estate challenges.",
       "aboutPageMessageHeadline": "A Word From the Managing Director",
-      "blogHeadline": "Market Insights",
+      "aboutText": "Howard Homes LLC serves the elite echelons of corporate real estate. Our firm provides uncompromising analytical precision, from RICS-certified valuations to facility management consultation. We prioritize data-driven strategies, securing optimal transaction values while navigating complex regulatory landscapes.",
       "aboutPageMessageAuthor": "Michael Howard, Managing Director",
+      "missionCoreHeadline": "Our Core Mission",
+      "gallerySubheadline": "Explore our operational footprint, client engagements, and corporate events across California.",
       "aboutPageHeadline": "Corporate Profile",
-      "aboutPageText": "Howard Homes LLC is a premier corporate advisory and valuation firm headquartered in San Francisco. We specialize in RICS-compliant valuations, commercial transaction consulting, and strategic facility management.",
+      "careersHeadline": "Career Opportunities",
+      "blogHeadline": "Market Insights",
       "aboutImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
-      "heroSubheadline": "Strategic advisory, regulatory compliance, and high-end brokerage for the corporate enterprise.",
-      "missionVisionText": "We envision a real estate landscape where transparency and rigorous data analysis drive every major transaction, ensuring sustainable growth and risk mitigation.",
-      "heroHeadline": "Elite Corporate Real Estate & Valuation",
+      "aboutPageStoryHeadline": "Our Legacy",
+      "teamHeadline": "Meet Our Professional Team",
       "blogSubheadline": "Expert analysis, economic updates, and strategic perspectives on the commercial real estate landscape.",
+      "heroSubheadline": "Strategic advisory, regulatory compliance, and high-end brokerage for the corporate enterprise.",
+      "contactSubheadline": "Schedule a confidential briefing with our senior partners to discuss your corporate real estate objectives.",
+      "missionCommitmentHeadline": "Client Commitment",
+      "aboutPageText": "Howard Homes LLC is a premier corporate advisory and valuation firm headquartered in San Francisco. We specialize in RICS-compliant valuations, commercial transaction consulting, and strategic facility management.",
+      "aboutPageStoryText": "Founded on the principles of integrity and analytical rigor, Howard Homes LLC has spent over two decades advising institutional investors, family offices, and multinational corporations on their most complex real estate challenges.",
+      "termsOfServiceText": "Welcome to the Howard Homes LLC corporate website and advisory directory. By accessing, browsing, or utilizing our digital platforms, you agree to comply with and be bound by the following comprehensive Terms of Service.\n\n1. Corporate Informational Purpose\nThe materials, research briefs, valuation methodologies, and advisory frameworks presented on this website serve purely as professional corporate informational guides. Accessing this site does not establish a formal advisory relationship, fiduciary obligation, or contractual retainer until a formal engagement letter or retainer agreement is executed in writing by authorized officers of Howard Homes LLC.\n\n2. Intellectual Property Rights\nAll proprietary content, brand emblems, analytical frameworks, graphical layouts, and written briefs published on this platform are the exclusive intellectual property of Howard Homes LLC. Unauthorized reproduction, republication, or commercial dissemination is strictly prohibited under federal copyright laws.\n\n3. Fiduciary Independence & Scope\nHoward Homes LLC operates strictly as an independent corporate advisory and valuation consultancy. We maintain an uncompromising structural boundary: we do not operate retail brokerage lists, commercial property rental portfolios, or open marketplace listing platforms. All advice provided is impartial, objective, and free from brokerage conflicts of interest.\n\n4. Limitation of Liability\nHoward Homes LLC, its managing partners, and chartered surveyors shall not be held liable for any direct, indirect, incidental, or consequential damages arising from the use of, or reliance upon, informational briefs or preliminary underwriting models provided herein without direct professional verification.",
+      "missionApproachText": "We employ advanced cash flow underwriting models and strict adherence to international valuation standards to deliver precise, defensible asset pricing.",
+      "footerText": "Howard Homes LLC operates as an accredited commercial advisory firm. All client engagement agreements are subjected to standard California municipal oversight and financial disclosure procedures. This website serves purely as a corporate informational directory.",
+      "missionVisionText": "We envision a real estate landscape where transparency and rigorous data analysis drive every major transaction, ensuring sustainable growth and risk mitigation.",
+      "cookiePolicyText": "Howard Homes LLC maintains a transparent and conservative approach to digital cookies and session tracking, ensuring absolute user confidentiality.\n\n1. Essential Session Cookies\nOur website utilizes strictly essential session tokens and authentication cookies necessary for core platform security, administrative login verification, and seamless navigation across secure portals. These cookies do not track individual browsing habits across external websites.\n\n2. Absence of Tracking Pixels & Advertising Cookies\nWe do not deploy third-party advertising cookies, behavioral tracking pixels, social media remarketing tags, or commercial monetization scripts. Your visit to our corporate directory remains completely confidential and unmonitored by external data brokers.\n\n3. Managing Cookie Preferences\nUsers may configure their web browser settings to block or delete cookies; however, disabling essential session cookies may restrict access to secure administrative modules and client portal verification tools.",
+      "missionVisionHeadline": "Market Vision",
+      "careersSubheadline": "Join a culture of analytical excellence and absolute integrity. We are always looking for driven professionals.",
+      "contactHeadline": "Contact Our Advisors",
+      "missionCoreText": "To provide impartial, highly analytical, and strategic real estate advisory services that protect and enhance our clients' corporate assets and investment portfolios.",
+      "servicesHeadline": "Strategic Consulting Portfolios",
+      "aboutPageMessageText": "Our commitment to excellence is unwavering. We navigate the complexities of the real estate market to deliver actionable insights and structural resilience for our clients.",
       "faqs": [
         {
-          "a": "We provide specialized corporate real estate consultancy, certified RICS-compliant asset valuations, institutional investment underwriting, facility operational advice, local land registry document audits, development feasibility analysis, and zoning legal diagnostics.",
           "q": "What services do you provide?",
+          "a": "We provide specialized corporate real estate consultancy, certified RICS-compliant asset valuations, institutional investment underwriting, facility operational advice, local land registry document audits, development feasibility analysis, and zoning legal diagnostics.",
           "category": "Corporate"
         },
         {
-          "a": "You can schedule a private briefing through our secure online scheduler or contact our senior partners directly via our corporate email. All initial discussions are bound by strict professional confidentiality agreements.",
           "q": "How do I book a confidential corporate consultation?",
+          "a": "You can schedule a private briefing through our secure online scheduler or contact our senior partners directly via our corporate email. All initial discussions are bound by strict professional confidentiality agreements.",
           "category": "Corporate"
         },
         {
-          "category": "Corporate",
           "a": "No. Howard Homes LLC maintains strict fiduciary independence. We do not engage in retail brokerage, property management, or commercial listing platforms, ensuring our advice remains entirely objective.",
+          "category": "Corporate",
           "q": "Do you operate as a broker or property listing marketplace?"
         },
         {
-          "a": "Yes. All formal property valuations are executed by Royal Institution of Chartered Surveyors (RICS) qualified chartered surveyors adhering to international valuation standards (IVS).",
           "category": "Valuations",
+          "a": "Yes. All formal property valuations are executed by Royal Institution of Chartered Surveyors (RICS) qualified chartered surveyors adhering to international valuation standards (IVS).",
           "q": "Are your valuation reports RICS Red Book compliant?"
         },
         {
-          "q": "What valuation methodologies do you employ for income-producing assets?",
           "category": "Valuations",
-          "a": "We utilize discounted cash flow (DCF) modeling, direct capitalization rate analysis, comparable sales metrics, and replacement cost approaches depending on asset class and market liquidity."
+          "a": "We utilize discounted cash flow (DCF) modeling, direct capitalization rate analysis, comparable sales metrics, and replacement cost approaches depending on asset class and market liquidity.",
+          "q": "What valuation methodologies do you employ for income-producing assets?"
         },
         {
-          "q": "Can your valuation reports be submitted to financial institutions and auditing committees?",
           "category": "Valuations",
+          "q": "Can your valuation reports be submitted to financial institutions and auditing committees?",
           "a": "Yes. Our certified asset valuation dossiers are fully accepted by major commercial banks, syndicates, accounting auditors, and regulatory bodies for financing and reporting."
         },
         {
-          "category": "Legal",
+          "a": "Our document and zoning audits operate in strict alignment with California real estate statutes, municipal zoning codes, environmental review mandates, and title verification protocols.",
           "q": "What regulatory and municipal standards govern your legal audits?",
-          "a": "Our document and zoning audits operate in strict alignment with California real estate statutes, municipal zoning codes, environmental review mandates, and title verification protocols."
+          "category": "Legal"
         },
         {
           "q": "How do you assist with eminent domain and zoning disputes?",
-          "category": "Legal",
-          "a": "We provide expert witness testimony, property devaluation impact assessments, easement analysis, and strategic land-use advocacy to protect client interests during municipal proceedings."
+          "a": "We provide expert witness testimony, property devaluation impact assessments, easement analysis, and strategic land-use advocacy to protect client interests during municipal proceedings.",
+          "category": "Legal"
         },
         {
           "category": "Investment",
@@ -88,167 +94,161 @@
           "q": "What metrics are prioritized in investment underwriting?"
         },
         {
+          "q": "How do ESG factors influence your real estate advisory?",
           "a": "We integrate energy efficiency ratings, carbon tax compliance, and sustainability benchmarks into our valuation and underwriting models to protect against brown-discounting and obsolescence risk.",
-          "category": "Corporate",
-          "q": "How do ESG factors influence your real estate advisory?"
+          "category": "Corporate"
         },
         {
+          "category": "Valuations",
           "a": "Yes. All our commercial valuation books are RICS Red Book compliant and fully accepted by major financial institutions for asset financing and audit verification.",
-          "q": "Are your valuation reports accepted by banking syndicates?",
-          "category": "Valuations"
+          "q": "Are your valuation reports accepted by banking syndicates?"
         }
       ],
-      "careersSubheadline": "Join a culture of analytical excellence and absolute integrity. We are always looking for driven professionals.",
-      "galleryHeadline": "Corporate Gallery",
-      "contactHeadline": "Contact Our Advisors",
+      "privacyPolicyText": "At Howard Homes LLC, we recognize that privacy and data security are paramount for our institutional, corporate, and private capital clients. This Privacy Policy outlines our uncompromising standards regarding the collection, protection, and processing of information across our digital platforms and advisory consultations.\n\n1. Information Collection & Purpose\nWe collect information strictly necessary for the execution of professional real estate advisory, certified valuations, and consultation bookings. This includes corporate contact identifiers (names, corporate emails, telephone numbers), property verification parameters, and encrypted authentication records. We do not engage in unauthorized profiling, behavioral tracking, or commercial data aggregation.\n\n2. Security & Encryption Standards\nAll data transmitted via our encrypted web portals, application forms, and consultation schedulers is protected using robust transport layer security (TLS) encryption and secure server sandboxing. Physical and digital records are stored in restricted-access environments compliant with California data privacy standards and federal security guidelines.\n\n3. Confidentiality & Non-Disclosure\nClient engagements are bound by strict professional privilege. Financial records, zoning inquiries, valuation drafts, and personal identification documents uploaded during application processes are accessible solely by authorized senior advisory personnel and are never sold, rented, or distributed to third-party marketing entities.\n\n4. Client Rights & Inquiries\nClients retain full rights to request access to, correction of, or permanent deletion of their archived submission records. For privacy inquiries or data compliance requests, contact our Compliance Officer at consultation.howardhomes@hotmail.com.",
+      "heroHeadline": "Elite Corporate Real Estate & Valuation",
+      "disclaimerText": "The financial analyses, market insights, valuation estimates, and regulatory summaries published by Howard Homes LLC are subject to ongoing economic shifts, commercial real estate market volatility, and municipal regulatory updates.\n\n1. No Guarantee of Future Yields\nPast market performance, historical capitalization rates, and theoretical investment underwriting models do not guarantee future yields, asset valuations, or investment returns. Real estate investments carry inherent market risks requiring individualized due diligence.\n\n2. Professional Verification Required\nAdvisory briefings, zoning audits, and preliminary valuation summaries do not substitute for formal, certified RICS Red Book appraisals or legal counsel. Clients are strictly advised to commission custom site-specific surveys and formal contractual engagements prior to committing capital.",
       "missionApproachHeadline": "Analytical Approach",
-      "gallerySubheadline": "Explore our operational footprint, client engagements, and corporate events across California."
-    },
-    "general": {
-      "phone": "+1 (800) 555-0190",
-      "workingHours": "Mon - Fri: 8:00 AM - 6:00 PM (PST), Sat: By Appointment",
-      "email": "consultation.howardhomes@hotmail.com",
-      "googleMapIframe": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.7853689405024!2d-122.40487002422204!3d37.79517597198124!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808580f49d8c3667%3A0x7d87f73cfeb88ec3!2sTransamerica%20Pyramid!5e0!3m2!1sen!2sus!4v1710000000000!5m2!1sen!2sus",
-      "whatsappNumber": "18005550190",
-      "companyName": "Howard Homes LLC",
-      "address": "1995 Woodlake Dr, Orange Park, FL 32003, USA"
+      "galleryHeadline": "Corporate Gallery",
+      "teamSubheadline": "Bespoke transactional advisors, RICS chartered valuations surveyors, and municipal zoning advocates forming the core of Howard Homes LLC.",
+      "heroImage": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80",
+      "servicesSubheadline": "Our expertise spans across critical corporate real estate functions, maximizing portfolio performance.",
+      "missionCommitmentText": "We maintain absolute independence. By refusing to engage in brokerage or property management, we eliminate conflicts of interest, ensuring our advice is purely objective."
     },
     "styling": {
-      "backgroundColor": "#ffffff",
       "fontFamily": "font-sans",
-      "borderRadius": "rounded-none",
       "accentColor": "#C5A02E",
       "animationStyle": "animate-in fade-in duration-200",
-      "primaryColor": "#0A1D37"
+      "primaryColor": "#0A1D37",
+      "borderRadius": "rounded-none",
+      "backgroundColor": "#ffffff"
     },
-    "social": {
-      "facebook": "https://facebook.com/howardhomes",
-      "linkedin": "https://linkedin.com/company/howardhomes",
-      "instagram": "https://instagram.com/howardhomes",
-      "twitter": "https://twitter.com/howardhomes"
+    "seo": {
+      "metaTitle": "Howard Homes LLC | Elite Corporate Real Estate Advisory & Valuation",
+      "openGraphImage": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&h=630&q=80",
+      "metaDescription": "Howard Homes LLC is a premier corporate real estate consultancy. We provide investment advisory, property valuation, documentation, and facility management with absolute integrity."
     }
   },
   "adminPassword": "howardadmin",
   "blogs": [
     {
-      "shortDesc": "Practical methods for large enterprises to optimize their physical office footprint while maintaining high operational performance.",
-      "readTime": "5 min read",
-      "image": "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80",
-      "title": "Corporate Lease Restructuring: Strategies for the Post-Hybrid Workplace",
-      "date": "May 15, 2026",
-      "content": "The corporate headquarters is being redefined. With hybrid work patterns fully established, Fortune 500 enterprises are auditing their real estate assets to eliminate excess square footage while creating collaborative 'hub' spaces that justify the commute.\n\nThis article outlines our proprietary lease negotiation framework. We discuss options for subleasing, consolidation clauses, early termination buyouts, and flex-space integrations. By aligning lease terms with actual personnel utilization data, companies can reduce corporate real estate overhead by up to 35% without impacting organizational productivity.",
       "author": "Marcus Vance, Director of Corporate Consultancy",
+      "date": "May 15, 2026",
+      "readTime": "5 min read",
       "category": "Corporate Solutions",
-      "id": "blog-3"
+      "id": "blog-3",
+      "shortDesc": "Practical methods for large enterprises to optimize their physical office footprint while maintaining high operational performance.",
+      "title": "Corporate Lease Restructuring: Strategies for the Post-Hybrid Workplace",
+      "image": "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80",
+      "content": "The corporate headquarters is being redefined. With hybrid work patterns fully established, Fortune 500 enterprises are auditing their real estate assets to eliminate excess square footage while creating collaborative 'hub' spaces that justify the commute.\n\nThis article outlines our proprietary lease negotiation framework. We discuss options for subleasing, consolidation clauses, early termination buyouts, and flex-space integrations. By aligning lease terms with actual personnel utilization data, companies can reduce corporate real estate overhead by up to 35% without impacting organizational productivity."
     },
     {
-      "date": "June 28, 2026",
-      "category": "Valuation & Advisory",
-      "readTime": "8 min read",
-      "shortDesc": "How modern environmental standards, sustainability certifications, and energy efficiency ratings affect RICS-compliant valuations.",
       "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+      "date": "June 28, 2026",
+      "id": "blog-2",
       "author": "Elena Rostova, Head of Valuations",
       "content": "Environmental, Social, and Governance (ESG) criteria are no longer auxiliary line items in corporate reports—they are direct drivers of risk premiums and capitalization rates. Today, premium office towers with high LEED Platinum or BREEAM ratings enjoy a 'green premium' of 4% to 11% in rental yield compared to non-certified buildings in the same submarket.\n\nConversely, assets that fail to meet baseline carbon compliance face the threat of 'brown discounting' and accelerated obsolescence. Our valuation team lays down the quantitative framework used to incorporate carbon tax liabilities, energy retrofit expenditures, and tenant demand shifts directly into Discounted Cash Flow (DCF) valuation models. Staying ahead of regulatory mandates is the only way to preserve long-term asset value.",
-      "title": "The Valuation Paradigm: Aligning ESG Criteria with Asset Asset Value",
-      "id": "blog-2"
+      "shortDesc": "How modern environmental standards, sustainability certifications, and energy efficiency ratings affect RICS-compliant valuations.",
+      "readTime": "8 min read",
+      "category": "Valuation & Advisory",
+      "title": "The Valuation Paradigm: Aligning ESG Criteria with Asset Asset Value"
     },
     {
-      "author": "Richard V. Henderson, Managing Partner",
-      "readTime": "6 min read",
-      "date": "July 12, 2026",
+      "content": "The landscape of commercial real estate is undergoing a structural transition as global interest rates remain elevated compared to the previous decade. For institutional owners and family offices, this shifts the strategic focus from aggressive expansion to yield optimization, asset repositioning, and debt maturity management.\n\nIn this brief, our advisory committee analyzes why premium core office and industrial spaces are showing resilience, and how corporate tenants can restructure their lease footprints to maximize efficiency. We explore key strategies including lease sale-leasebacks, structured refinancing, and asset subclass diversification (such as life sciences and data center logistics). Successful capital allocation now demands deep asset valuation integrity and rigorous technical underwriting.",
+      "title": "Navigating Commercial Real Estate in a High-Interest Rate Environment",
       "shortDesc": "An analytical study on capital allocation, cap rates adjustment, and debt restructuring strategies for enterprise portfolio managers.",
       "id": "blog-1",
-      "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
-      "title": "Navigating Commercial Real Estate in a High-Interest Rate Environment",
+      "readTime": "6 min read",
       "category": "Market Insights",
-      "content": "The landscape of commercial real estate is undergoing a structural transition as global interest rates remain elevated compared to the previous decade. For institutional owners and family offices, this shifts the strategic focus from aggressive expansion to yield optimization, asset repositioning, and debt maturity management.\n\nIn this brief, our advisory committee analyzes why premium core office and industrial spaces are showing resilience, and how corporate tenants can restructure their lease footprints to maximize efficiency. We explore key strategies including lease sale-leasebacks, structured refinancing, and asset subclass diversification (such as life sciences and data center logistics). Successful capital allocation now demands deep asset valuation integrity and rigorous technical underwriting."
+      "author": "Richard V. Henderson, Managing Partner",
+      "date": "July 12, 2026",
+      "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80"
     }
   ],
   "team": [
     {
       "name": "Michael Howard",
-      "id": "team-1",
-      "email": "m.howard@howardhomes.com",
-      "linkedin": "https://linkedin.com/in/michaelhoward",
-      "bio": "With over 25 years of institutional real estate consultancy, Michael leads the strategic vision at Howard Homes LLC. Former Senior Vice President of Institutional Capital Markets at a top global firm, he specializes in high-value asset valuation and commercial investment advisory.",
       "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418821/WhatsApp_Image_2026-11-11_at_11.19.58_AM_c9zxzx.jpg",
-      "position": "Owner & Broker"
+      "email": "m.howard@howardhomes.com",
+      "bio": "With over 25 years of institutional real estate consultancy, Michael leads the strategic vision at Howard Homes LLC. Former Senior Vice President of Institutional Capital Markets at a top global firm, he specializes in high-value asset valuation and commercial investment advisory.",
+      "linkedin": "https://linkedin.com/in/michaelhoward",
+      "position": "Owner & Broker",
+      "id": "team-1"
     },
     {
-      "name": "Elena Rostova, MRICS",
+      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418822/WhatsApp_Image_2026-11-11_at_11.20.39_AM_uzydfu.jpg",
       "email": "e.rostova@howardhomes.com",
       "bio": "Elena is a chartered valuation surveyor with 18 years of experience. She heads our RICS-compliant valuations department, providing certified asset valuation reports for financial institutions, national developers, and corporate audits.",
-      "linkedin": "https://linkedin.com/in/elenarostova",
+      "name": "Elena Rostova, MRICS",
       "id": "team-2",
       "position": "Partner, Head of Valuations",
-      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418822/WhatsApp_Image_2026-11-11_at_11.20.39_AM_uzydfu.jpg"
+      "linkedin": "https://linkedin.com/in/elenarostova"
     },
     {
-      "position": "Director of Corporate Consultancy",
-      "email": "richard.vance@howardhomes.com",
-      "linkedin": "https://linkedin.com/in/richardvance",
-      "name": "Richard V. Hanson",
-      "id": "team-3",
       "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&h=400&q=80",
-      "bio": "Richard has structured lease-and-portfolio transactions for Fortune 500 tech and industrial leaders. He leads our corporate advisory branch, advising clients on optimal corporate headquarters footprint planning and landlord-tenant strategies."
+      "name": "Richard V. Hanson",
+      "position": "Director of Corporate Consultancy",
+      "linkedin": "https://linkedin.com/in/richardvance",
+      "email": "richard.vance@howardhomes.com",
+      "bio": "Richard has structured lease-and-portfolio transactions for Fortune 500 tech and industrial leaders. He leads our corporate advisory branch, advising clients on optimal corporate headquarters footprint planning and landlord-tenant strategies.",
+      "id": "team-3"
     },
     {
-      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418821/WhatsApp_Image_2026-11-11_at_11.25.45_AM_j0zgeq.jpg",
+      "position": "Real Estate Assistant",
       "linkedin": "https://linkedin.com/in/vanessapalmer",
-      "id": "team-4",
-      "position": "Real Estate Assistant",
-      "email": "v.palmer@howardhomes.com",
       "bio": "Vannessa Palmer is a dedicated and detail-oriented Real Estate Assistant committed to providing excellent administrative and client support. She assists with property listings, client inquiries, documentation, property viewings, and coordinating real estate transactions. With strong communication, organisational, and interpersonal skills, she helps ensure smooth daily operations while delivering a professional and positive experience for clients.",
-      "name": "Vanessa Palmer"
+      "name": "Vanessa Palmer",
+      "id": "team-4",
+      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418821/WhatsApp_Image_2026-11-11_at_11.25.45_AM_j0zgeq.jpg",
+      "email": "v.palmer@howardhomes.com"
     },
     {
-      "name": "Kayle Conor",
       "bio": "Kayle Conor is a proactive and organised Real Estate Assistant with a passion for property management and client relations. She supports property listings, coordinates viewings, handles client inquiries, and assists with real estate documentation. Known for her professionalism, attention to detail, and excellent communication skills, she helps ensure efficient operations and client satisfaction.",
-      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418821/WhatsApp_Image_2026-11-11_at_11.26.50_AM_zwfbup.jpg",
-      "position": "Real Estate Assistant",
+      "name": "Kayle Conor",
       "id": "team-5",
+      "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418821/WhatsApp_Image_2026-11-11_at_11.26.50_AM_zwfbup.jpg",
       "email": "k.conor@howardhomes.com",
+      "position": "Real Estate Assistant",
       "linkedin": "https://linkedin.com/in/kayleconor"
     },
     {
+      "bio": "Mike Geraad is a skilled and reliable Maintenance Technician responsible for ensuring that facilities, equipment, and building systems remain in excellent working condition. He handles routine inspections, repairs, troubleshooting, and preventive maintenance. With strong technical abilities, attention to detail, and a commitment to safety, he helps maintain a clean, safe, and efficient working environment.",
       "id": "team-6",
       "name": "Mike Geraad",
-      "email": "mike.g@howardhomes.com",
-      "linkedin": "https://linkedin.com/in/mikegeraad",
-      "bio": "Mike Geraad is a skilled and reliable Maintenance Technician responsible for ensuring that facilities, equipment, and building systems remain in excellent working condition. He handles routine inspections, repairs, troubleshooting, and preventive maintenance. With strong technical abilities, attention to detail, and a commitment to safety, he helps maintain a clean, safe, and efficient working environment.",
       "image": "https://res.cloudinary.com/dctaerfma/image/upload/v1794418822/WhatsApp_Image_2026-11-11_at_11.27.22_AM_fskemx.jpg",
-      "position": "Maintenance Technician"
+      "position": "Maintenance Technician",
+      "linkedin": "https://linkedin.com/in/mikegeraad",
+      "email": "mike.g@howardhomes.com"
     }
   ],
   "gallery": [
     {
+      "title": "Howard Homes Headquarters - Boardroom",
       "id": "gal-1",
       "category": "Office",
-      "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-      "title": "Howard Homes Headquarters - Boardroom"
+      "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80"
     },
     {
-      "category": "Meetings",
-      "id": "gal-2",
       "image": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80",
-      "title": "Institutional Investor Round Table"
+      "id": "gal-2",
+      "title": "Institutional Investor Round Table",
+      "category": "Meetings"
     },
     {
       "title": "Premium Skyline Commercial Landmark under Advisory",
       "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
-      "id": "gal-3",
-      "category": "Projects"
+      "category": "Projects",
+      "id": "gal-3"
     },
     {
-      "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
-      "id": "gal-4",
       "title": "Annual Corporate Real Estate Symposium",
-      "category": "Corporate Events"
+      "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
+      "category": "Corporate Events",
+      "id": "gal-4"
     },
     {
-      "title": "Technical On-Site Asset Valuation Audit",
-      "image": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
       "category": "Site Visits",
+      "image": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+      "title": "Technical On-Site Asset Valuation Audit",
       "id": "gal-5"
     },
     {
@@ -260,65 +260,67 @@
   ],
   "testimonials": [
     {
-      "rating": 5,
-      "company": "Apex Global Holdings",
-      "id": "test-1",
       "name": "Executive Director",
-      "review": "Howard Homes LLC conducted a comprehensive valuation audit of our West Coast commercial real estate portfolio. Their RICS-certified reports were incredibly thorough, enabling us to secure a major restructuring with our banking syndicate. Absolutely premier service."
+      "id": "test-1",
+      "review": "Howard Homes LLC conducted a comprehensive valuation audit of our West Coast commercial real estate portfolio. Their RICS-certified reports were incredibly thorough, enabling us to secure a major restructuring with our banking syndicate. Absolutely premier service.",
+      "rating": 5,
+      "company": "Apex Global Holdings"
     },
     {
       "company": "Metropolitan Insurance Group",
+      "id": "test-2",
       "review": "The investment advisory team at Howard Homes provides deep quantitative insights that go far beyond standard market reports. They understand institutional risk, regulatory pressures, and yield management.",
       "rating": 5,
-      "name": "VP of Asset Management",
-      "id": "test-2"
+      "name": "VP of Asset Management"
     },
     {
       "rating": 5,
-      "name": "General Counsel",
       "review": "Sarah Jenkins and the land documentation assistance team guided us through an incredibly convoluted municipal zoning and land registration audit. Their professional relationships, meticulous tracking, and integrity are unmatched.",
+      "name": "General Counsel",
       "company": "Vanguard Tech Properties",
       "id": "test-3"
     }
   ],
   "careers": [
     {
-      "id": "car-1",
-      "createdAt": "2026-11-11T13:41:19.945Z",
+      "title": "Senior Real Estate Investment Analyst",
+      "department": "Investment Advisory",
       "location": "San Francisco, CA (Hybrid)",
+      "description": "We are seeking an experienced analyst to perform complex DCF modeling, underwriting, and macroeconomic risk analysis for high-net-worth individuals and corporate clients.",
       "status": "active",
+      "createdAt": "2026-11-11T13:41:19.945Z",
+      "id": "car-1",
       "requirements": [
         "5+ years of experience in institutional real estate underwriting or investment banking",
         "Mastery of Argus Enterprise and advanced Excel financial modeling",
         "CFA or equivalent professional certification highly desirable",
         "Strong analytical narrative drafting skills"
       ],
-      "description": "We are seeking an experienced analyst to perform complex DCF modeling, underwriting, and macroeconomic risk analysis for high-net-worth individuals and corporate clients.",
-      "department": "Investment Advisory",
-      "type": "Full-time",
-      "title": "Senior Real Estate Investment Analyst"
+      "type": "Full-time"
     },
     {
-      "id": "car-2",
-      "createdAt": "2026-11-11T13:41:19.945Z",
-      "description": "Join our core valuation team. You will be responsible for conducting on-site asset audits, analyzing market data, and drafting certified RICS Red Book compliant commercial valuation reports.",
       "requirements": [
         "Active RICS/MRICS membership or MAI designation",
         "Minimum 4 years of experience surveying commercial assets",
         "Impeccable ethical standing and commitment to professional standards",
         "Valid driver's license for regional site audits"
       ],
+      "createdAt": "2026-11-11T13:41:19.945Z",
+      "description": "Join our core valuation team. You will be responsible for conducting on-site asset audits, analyzing market data, and drafting certified RICS Red Book compliant commercial valuation reports.",
       "location": "San Francisco, CA (On-site)",
       "type": "Full-time",
-      "department": "Property Valuation",
+      "id": "car-2",
       "status": "active",
-      "title": "Chartered Valuation Surveyor"
+      "title": "Chartered Valuation Surveyor",
+      "department": "Property Valuation"
     },
     {
-      "id": "car-3",
       "createdAt": "2026-11-11T13:41:19.945Z",
-      "type": "Internship",
+      "location": "San Francisco, CA (Hybrid)",
       "department": "Corporate Solutions",
+      "description": "A fast-paced, highly mentoring internship assisting our Consulting Director. Excellent exposure to corporate lease audits, tenant advisory processes, and commercial real estate technology.",
+      "type": "Internship",
+      "title": "Corporate Real Estate Consulting Intern",
       "requirements": [
         "Currently enrolled in or recently graduated from a top-tier Real Estate, Business, or Finance degree",
         "Excellent research and writing abilities",
@@ -326,496 +328,19 @@
         "Available for a minimum of 6 months"
       ],
       "status": "active",
-      "location": "San Francisco, CA (Hybrid)",
-      "title": "Corporate Real Estate Consulting Intern",
-      "description": "A fast-paced, highly mentoring internship assisting our Consulting Director. Excellent exposure to corporate lease audits, tenant advisory processes, and commercial real estate technology."
+      "id": "car-3"
     }
   ],
-  "consultations": [
-    {
-      "id": "req-1794405625561-353",
-      "consultationMethod": "physical",
-      "message": "--- OFFICIAL RESIDENTIAL RENTAL APPLICATION DOSSIER ---\nPROPERTY REQUESTED: 600 Rustic Pine Court Florida Orlando (Move-in: 2026-12-11, Term: 12 Months)\n\nAPPLICANT PERSONAL DETAILS:\nFull Name: Adams Paul Alex\nEmail: changeclass0@gmail.com | Phone: 3408747029\nDOB: 1997-12-18 | Marital Status: Single | Total Occupants: 1\nID / SSN: Provided (Encrypted & Verified)\n\nRESIDENTIAL HISTORY:\nCurrent Address: 651 N Broad Street (2 Years)\nCurrent Rent: $2400/mo | Landlord: Mr. Thompson (18432592584)\nReason for Leaving: Job Relocation\n\nEMPLOYMENT & FINANCIAL PROFILE:\nStatus: Full-time Employee | Employer: White Fox Lounge\nTitle: N/A | Supervisor Phone: +2348156927589\nGross Monthly Income: $8500/mo\nAdditional Funds: None\nBank: N/A\n\nCO-APPLICANTS & PETS:\nCo-Applicants: None\nMinor Occupants: None\nPets: None\n\nEMERGENCY CONTACT:\nName: Taiye Samuel Seriki (Contact) | Phone: 18432592584 | Email: N/A\n\nLEGAL DISCLOSURES:\nEvictions: No | Bankruptcy: No | Felony: No | Smoker: No\nUploaded Attachments: Income_Proof.pdf, Government_ID.pdf\nDigital Signature: aam (Executed on 2026-11-11)",
-      "assignedTo": "Michael Howard (Managing Partner)",
-      "createdAt": "2026-11-11T14:00:25.561Z",
-      "company": "Rental Applicant (600 Rustic Pine Court Florida Orlando)",
-      "fullName": "Adams Paul Alex",
-      "updatedAt": "2026-11-11T14:20:13.052Z",
-      "phone": "3408747029",
-      "email": "changeclass0@gmail.com",
-      "preferredDate": "2026-12-11",
-      "preferredTime": "10:00 AM",
-      "serviceNeeded": "Residential Rental Application",
-      "status": "cancelled"
-    }
-  ],
+  "consultations": [],
   "messages": [],
   "applications": [],
   "subscribers": [],
   "marketBriefs": [],
   "logs": [],
-  "drafts": [
-    {
-      "id": "draft-1794405128776",
-      "preferredTime": "morning",
-      "preferredDate": "",
-      "serviceNeeded": "Residential Rental Application",
-      "totalSteps": 2,
-      "message": "",
-      "fullName": "Adams Paul Alex",
-      "lastTouchedAt": "2026-11-11T14:00:25.708Z",
-      "company": "",
-      "completedFieldsCount": 4,
-      "currentStep": 1,
-      "phone": "3408747029",
-      "email": "changeclass0@gmail.com",
-      "status": "in_progress"
-    },
-    {
-      "id": "draft-1794405900522",
-      "fullName": "Adams Paul",
-      "completedFieldsCount": 4,
-      "company": "",
-      "status": "in_progress",
-      "lastTouchedAt": "2026-11-11T14:08:40.664Z",
-      "currentStep": 1,
-      "totalSteps": 2,
-      "serviceNeeded": "Residential Rental Application",
-      "preferredDate": "",
-      "preferredTime": "morning",
-      "message": "",
-      "email": "lookuptoadams@gmail.com",
-      "phone": "+2348156927589"
-    }
-  ],
-  "users": [
-    {
-      "company": "Rental Applicant (600 Rustic Pine Court Florida Orlando)",
-      "fullName": "Adams Paul Alex",
-      "lastActive": "2026-11-11T14:20:13.052Z",
-      "id": "usr-1794405128775-835",
-      "leadStatus": "Closed",
-      "assignedAdmin": "Michael Howard (Managing Partner)",
-      "tags": [
-        "Consultation Client"
-      ],
-      "phone": "34087470230",
-      "registrationDate": "2026-11-11T13:52:08.775Z",
-      "email": "changeclass0@gmail.com",
-      "notes": ""
-    },
-    {
-      "leadStatus": "Awaiting Response",
-      "lastActive": "2026-11-11T15:31:00.634Z",
-      "fullName": "Adams Paul",
-      "assignedAdmin": "Michael Howard (Managing Partner)",
-      "id": "usr-1794405900521-27",
-      "tags": [
-        "Consultation Client"
-      ],
-      "phone": "+2348156927589",
-      "notes": "",
-      "email": "lookuptoadams@gmail.com",
-      "registrationDate": "2026-11-11T14:05:00.521Z",
-      "company": ""
-    }
-  ],
+  "drafts": [],
+  "users": [],
   "communications": [],
   "followups": [],
-  "notifications": [
-    {
-      "message": "Adams Paul Alex started filling out a Residential Rental Application consultation form.",
-      "id": "notif-1794405128776-102",
-      "read": true,
-      "type": "form_draft",
-      "title": "Incomplete Consultation Draft",
-      "timestamp": "2026-11-11T13:52:08.776Z",
-      "referenceId": "draft-1794405128776"
-    },
-    {
-      "timestamp": "2026-11-11T13:52:08.776Z",
-      "referenceId": "usr-1794405128775-835",
-      "title": "New Client Profile Created",
-      "type": "new_user",
-      "id": "notif-1794405128776-104",
-      "read": true,
-      "message": "Created client record for Adams Paul Alex (changeclass0@gmail.com)."
-    },
-    {
-      "referenceId": "req-1794405625561-353",
-      "message": "Adams Paul Alex submitted a briefing request for Residential Rental Application.",
-      "type": "consultation_booking",
-      "read": true,
-      "timestamp": "2026-11-11T14:00:25.562Z",
-      "id": "notif-1794405625562-695",
-      "title": "New Consultation Booking"
-    },
-    {
-      "title": "New Client Profile Created",
-      "id": "notif-1794405900521-901",
-      "referenceId": "usr-1794405900521-27",
-      "timestamp": "2026-11-11T14:05:00.521Z",
-      "read": true,
-      "type": "new_user",
-      "message": "Created client record for Adams Paul (lookuptoadams@gmail.com)."
-    },
-    {
-      "type": "form_draft",
-      "message": "Adams Paul started filling out a Residential Rental Application consultation form.",
-      "timestamp": "2026-11-11T14:05:00.522Z",
-      "read": true,
-      "referenceId": "draft-1794405900522",
-      "title": "Incomplete Consultation Draft",
-      "id": "notif-1794405900522-215"
-    },
-    {
-      "type": "consultation_booking",
-      "title": "Consultation Status Updated",
-      "referenceId": "req-1794405625561-353",
-      "read": true,
-      "timestamp": "2026-11-11T14:19:47.567Z",
-      "id": "notif-1794406787567-921",
-      "message": "Booking for Adams Paul Alex updated to cancelled."
-    },
-    {
-      "type": "consultation_booking",
-      "read": true,
-      "message": "Booking for Adams Paul Alex updated to completed.",
-      "title": "Consultation Status Updated",
-      "referenceId": "req-1794405625561-353",
-      "id": "notif-1794406798002-428",
-      "timestamp": "2026-11-11T14:19:58.002Z"
-    },
-    {
-      "type": "consultation_booking",
-      "title": "Consultation Status Updated",
-      "message": "Booking for Adams Paul Alex updated to cancelled.",
-      "read": true,
-      "timestamp": "2026-11-11T14:20:13.053Z",
-      "referenceId": "req-1794405625561-353",
-      "id": "notif-1794406813053-97"
-    }
-  ],
-  "userActivities": [
-    {
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:52:08.776Z",
-      "details": "Completed 3/8 fields for Residential Rental Application.",
-      "id": "act-1794405128776-84",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T13:52:11.592Z",
-      "id": "act-1794405131592-980",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "timestamp": "2026-11-11T13:52:15.083Z",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "changeclass0@gmail.com",
-      "userName": "Adams Paul Alex",
-      "id": "act-1794405135083-714"
-    },
-    {
-      "id": "act-1794405136932-52",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T13:52:16.932Z"
-    },
-    {
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:52:24.253Z",
-      "id": "act-1794405144253-356",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "action": "Form Draft Saved"
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "userName": "Adams Paul Alex",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405148052-205",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T13:52:28.052Z"
-    },
-    {
-      "id": "act-1794405159357-626",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:52:39.357Z"
-    },
-    {
-      "action": "Form Draft Saved",
-      "id": "act-1794405172241-42",
-      "userEmail": "changeclass0@gmail.com",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:52:52.241Z",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "timestamp": "2026-11-11T13:52:54.144Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405174144-847",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "id": "act-1794405183261-336",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T13:53:03.261Z"
-    },
-    {
-      "timestamp": "2026-11-11T13:53:10.865Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com",
-      "action": "Form Draft Saved",
-      "id": "act-1794405190865-389"
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "id": "act-1794405198738-345",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T13:53:18.738Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex"
-    },
-    {
-      "timestamp": "2026-11-11T13:53:32.881Z",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "id": "act-1794405212881-277",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "action": "Form Draft Saved",
-      "userEmail": "changeclass0@gmail.com",
-      "id": "act-1794405217887-507",
-      "userName": "Adams Paul Alex",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "timestamp": "2026-11-11T13:53:37.887Z"
-    },
-    {
-      "id": "act-1794405223843-144",
-      "userEmail": "changeclass0@gmail.com",
-      "timestamp": "2026-11-11T13:53:43.843Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex"
-    },
-    {
-      "id": "act-1794405227112-705",
-      "userEmail": "changeclass0@gmail.com",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:53:47.112Z",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "timestamp": "2026-11-11T13:53:52.842Z",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405232841-244",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "timestamp": "2026-11-11T13:54:05.640Z",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405245640-408",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "action": "Form Draft Saved",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T13:54:13.919Z",
-      "id": "act-1794405253919-95"
-    },
-    {
-      "action": "Form Draft Saved",
-      "id": "act-1794405256932-255",
-      "timestamp": "2026-11-11T13:54:16.932Z",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "timestamp": "2026-11-11T13:54:18.682Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "changeclass0@gmail.com",
-      "id": "act-1794405258682-6",
-      "userName": "Adams Paul Alex",
-      "action": "Form Draft Saved"
-    },
-    {
-      "timestamp": "2026-11-11T13:54:24.282Z",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405264282-66"
-    },
-    {
-      "id": "act-1794405545090-954",
-      "timestamp": "2026-11-11T13:59:05.090Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userName": "Adams Paul Alex",
-      "action": "Form Draft Saved",
-      "userEmail": "changeclass0@gmail.com"
-    },
-    {
-      "id": "act-1794405611476-125",
-      "userName": "Adams Paul Alex",
-      "userEmail": "changeclass0@gmail.com",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T14:00:11.476Z",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405620273-304",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T14:00:20.273Z"
-    },
-    {
-      "userName": "Adams Paul Alex",
-      "id": "act-1794405625561-634",
-      "action": "Submitted Consultation Brief",
-      "timestamp": "2026-11-11T14:00:25.561Z",
-      "userEmail": "changeclass0@gmail.com",
-      "details": "Scheduled Residential Rental Application briefing for 2026-12-11 (10:00 AM)."
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "id": "act-1794405625708-789",
-      "userName": "Adams Paul Alex",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "timestamp": "2026-11-11T14:00:25.708Z"
-    },
-    {
-      "timestamp": "2026-11-11T14:05:00.522Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "lookuptoadams@gmail.com",
-      "userName": "Adams Paul",
-      "action": "Form Draft Saved",
-      "id": "act-1794405900522-837"
-    },
-    {
-      "timestamp": "2026-11-11T14:05:04.495Z",
-      "action": "Form Draft Saved",
-      "id": "act-1794405904495-218",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "lookuptoadams@gmail.com",
-      "userName": "Adams Paul"
-    },
-    {
-      "userName": "Adams Paul",
-      "timestamp": "2026-11-11T14:05:19.669Z",
-      "id": "act-1794405919669-526",
-      "userEmail": "lookuptoadams@gmail.com",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "userName": "Adams Paul",
-      "userEmail": "lookuptoadams@gmail.com",
-      "id": "act-1794405920330-987",
-      "action": "Form Draft Saved",
-      "timestamp": "2026-11-11T14:05:20.330Z",
-      "details": "Completed 4/8 fields for Residential Rental Application."
-    },
-    {
-      "timestamp": "2026-11-11T14:05:22.179Z",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul",
-      "userEmail": "lookuptoadams@gmail.com",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405922179-852"
-    },
-    {
-      "timestamp": "2026-11-11T14:05:25.290Z",
-      "action": "Form Draft Saved",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405925290-882",
-      "userEmail": "lookuptoadams@gmail.com",
-      "userName": "Adams Paul"
-    },
-    {
-      "userName": "Adams Paul",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "timestamp": "2026-11-11T14:05:29.301Z",
-      "action": "Form Draft Saved",
-      "userEmail": "lookuptoadams@gmail.com",
-      "id": "act-1794405929301-55"
-    },
-    {
-      "userName": "Adams Paul",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "id": "act-1794405931982-256",
-      "timestamp": "2026-11-11T14:05:31.982Z",
-      "userEmail": "lookuptoadams@gmail.com",
-      "action": "Form Draft Saved"
-    },
-    {
-      "id": "act-1794406113300-616",
-      "timestamp": "2026-11-11T14:08:33.300Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "lookuptoadams@gmail.com",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul"
-    },
-    {
-      "id": "act-1794406120664-101",
-      "action": "Form Draft Saved",
-      "userName": "Adams Paul",
-      "timestamp": "2026-11-11T14:08:40.664Z",
-      "details": "Completed 4/8 fields for Residential Rental Application.",
-      "userEmail": "lookuptoadams@gmail.com"
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "action": "Consultation Updated (cancelled)",
-      "userName": "Adams Paul Alex",
-      "timestamp": "2026-11-11T14:19:47.567Z",
-      "id": "act-1794406787567-751",
-      "details": "Updated by administrator. Notes: None"
-    },
-    {
-      "action": "Consultation Updated (completed)",
-      "id": "act-1794406798001-289",
-      "userEmail": "changeclass0@gmail.com",
-      "timestamp": "2026-11-11T14:19:58.001Z",
-      "details": "Updated by administrator. Notes: None",
-      "userName": "Adams Paul Alex"
-    },
-    {
-      "userEmail": "changeclass0@gmail.com",
-      "userName": "Adams Paul Alex",
-      "id": "act-1794406813052-219",
-      "action": "Consultation Updated (cancelled)",
-      "details": "Updated by administrator. Notes: None",
-      "timestamp": "2026-11-11T14:20:13.052Z"
-    }
-  ]
+  "notifications": [],
+  "userActivities": []
 }

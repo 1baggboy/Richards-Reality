@@ -34,6 +34,10 @@ export interface ConsultationRequest {
   rescheduledTime?: string;
   createdAt: string;
   updatedAt?: string;
+  hasBeenApproved?: boolean;
+  hasBeenCompleted?: boolean;
+  hasBeenDeclined?: boolean;
+  infoRequestCount?: number;
 }
 
 export interface ConsultationDraft {

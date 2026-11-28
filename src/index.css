@@ -256,4 +256,20 @@
     width: 100% !important;
     padding: 0 !important;
   }
+
+  /* Isolate print preview strictly to the focused modal component when open */
+  body:has(.print-modal-only) #root > div > :not(:has(.print-modal-only)),
+  body:has(.print-modal-only) .admin-panel-shell > :not(:has(.print-modal-only)) {
+    display: none !important;
+  }
+
+  .print-modal-only,
+  .print-modal-only * {
+    max-height: none !important;
+  }
+
+  .print-modal-only .print-section-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
 }

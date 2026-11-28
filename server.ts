@@ -1122,7 +1122,38 @@ app.put('/api/consultations/:id', checkAdminAuth, (req, res) => {
   const index = DB.consultations.findIndex(c => c.id === id);
   if (index !== -1) {
     const item = DB.consultations[index];
-    if (status) item.status = status;
+    const alreadyApproved = item.status === 'approved' || Boolean(item.hasBeenApproved);
+    const alreadyCompleted = item.status === 'completed' || Boolean(item.hasBeenCompleted);
+    const alreadyDeclined = item.status === 'cancelled' || item.status === 'rejected' || Boolean(item.hasBeenDeclined);
+
+    if (status === 'approved') {
+      if (alreadyDeclined) {
+        return res.status(409).json({ error: "Declined or rejected applications cannot be approved or re-approved." });
+      }
+      if (alreadyApproved) {
+        return res.status(409).json({ error: "This application has already been approved and cannot be re-approved." });
+      }
+    }
+
+    if (status === 'cancelled' || status === 'rejected') {
+      if (alreadyDeclined) {
+        return res.status(409).json({ error: "This application has already been declined/rejected and cannot be re-declined." });
+      }
+    }
+
+    if (status === 'completed') {
+      if (alreadyCompleted) {
+        return res.status(409).json({ error: "This application has already been marked completed." });
+      }
+    }
+
+    if (status) {
+      item.status = status;
+      if (status === 'approved') item.hasBeenApproved = true;
+      if (status === 'completed') item.hasBeenCompleted = true;
+      if (status === 'cancelled' || status === 'rejected') item.hasBeenDeclined = true;
+      if (status === 'rescheduled') item.infoRequestCount = (item.infoRequestCount || 0) + 1;
+    }
     if (consultationMethod) item.consultationMethod = consultationMethod;
     if (assignedTo) item.assignedTo = assignedTo;
     if (internalNotes !== undefined) item.internalNotes = internalNotes;
@@ -1897,6 +1928,35 @@ app.post('/api/admin/refresh', checkAdminAuth, async (req, res) => {
   } catch (err: any) {
     console.error("Manual Firestore sync failed:", err);
     res.status(500).json({ error: "Failed to refresh from Firestore database." });
+  }
+});
+
+app.post('/api/admin/reset', checkAdminAuth, async (_req, res) => {
+  const keysToClear = [
+    'consultations',
+    'drafts',
+    'users',
+    'communications',
+    'followups',
+    'notifications',
+    'userActivities',
+    'messages',
+    'applications',
+    'subscribers',
+    'logs'
+  ] as const;
+
+  for (const key of keysToClear) {
+    (DB as any)[key] = [];
+  }
+  saveDatabase();
+
+  try {
+    await Promise.all(keysToClear.map((key) => firestoreBulkSetCollection(key, [])));
+    res.json({ success: true });
+  } catch (err: any) {
+    console.error("Failed clearing Firestore collections during admin reset:", err);
+    res.status(500).json({ error: "Failed to clear all Firestore records." });
   }
 });
 

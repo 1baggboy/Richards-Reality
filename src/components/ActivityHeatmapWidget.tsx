@@ -81,7 +81,7 @@ export default function ActivityHeatmapWidget({ consultations, messages, drafts 
     const hourlyDataForRecharts = HOURS.map(h => ({
       hourLabel: `${h % 12 === 0 ? 12 : h % 12}${h >= 12 ? 'p' : 'a'}`,
       fullHourLabel: formatHour(h),
-      count: hourlyTotals[h] || Math.floor(Math.random() * 3) + 1 // fallback simulation if fresh
+      count: hourlyTotals[h]
     }));
 
     const totalCount = hourlyTotals.reduce((a, b) => a + b, 0);
@@ -89,8 +89,8 @@ export default function ActivityHeatmapWidget({ consultations, messages, drafts 
     return {
       heatmapMatrix: matrix,
       hourlyStats: hourlyDataForRecharts,
-      peakHourLabel: `${formatHour(maxHour)} - ${formatHour((maxHour + 1) % 24)} PST`,
-      busiestDayLabel: DAYS[maxDay],
+      peakHourLabel: totalCount > 0 ? `${formatHour(maxHour)} - ${formatHour((maxHour + 1) % 24)} PST` : 'No Activity',
+      busiestDayLabel: totalCount > 0 ? `${DAYS[maxDay]}s` : 'No Activity',
       total30DayCount: totalCount
     };
   }, [consultations, messages, drafts, metricFilter]);
