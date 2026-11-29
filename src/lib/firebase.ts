@@ -1,11 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { initializeFirestore, doc, getDocFromServer, memoryLocalCache } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 
 export const db = initializeFirestore(app, {
+  localCache: memoryLocalCache(),
   experimentalAutoDetectLongPolling: true
 }, firebaseConfig.firestoreDatabaseId);
 

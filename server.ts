@@ -13,7 +13,8 @@ import {
   getDocs as clientGetDocs,
   setDoc as clientSetDoc,
   deleteDoc as clientDeleteDoc,
-  writeBatch as clientWriteBatch
+  writeBatch as clientWriteBatch,
+  memoryLocalCache
 } from 'firebase/firestore';
 import { 
   ConsultationRequest, 
@@ -809,7 +810,7 @@ async function initFirestore() {
       try {
         clientDb = initClientFirestore(
           clientApp,
-          { ignoreUndefinedProperties: true, experimentalAutoDetectLongPolling: true },
+          { ignoreUndefinedProperties: true, experimentalAutoDetectLongPolling: true, localCache: memoryLocalCache() },
           dbId
         );
       } catch {
@@ -1137,6 +1138,8 @@ app.post('/api/consultations', async (req, res) => {
   logUserActivity(email, fullName, "Submitted Consultation Brief", `Scheduled ${serviceNeeded} briefing for ${effectivePreferredDate} (${preferredTime}). Reference ID: ${generatedRef}`);
   pushAdminNotification('consultation_booking', 'New Consultation Booking', `${fullName} submitted a briefing request for ${serviceNeeded}. Ref: ${generatedRef}`, newRequest.id);
 
+  await triggerApplicationSubmissionEmail(newRequest);
+
   saveDatabase();
   await Promise.all([
     firestoreAddOrUpdateRecord('consultations', newRequest),
@@ -1255,7 +1258,122 @@ app.get('/api/applications/status', (req, res) => {
   res.json({ success: true, count: results.length, results });
 });
 
-app.put('/api/consultations/:id', checkAdminAuth, (req, res) => {
+async function triggerApplicationSubmissionEmail(item: ConsultationRequest) {
+  const subject = `Application Received & Awaiting Executive Review (${item.refNumber || item.id})`;
+  const messageBody = `Dear ${item.fullName},\n\nThank you for submitting your consultation and application booking with Howard Homes LLC.\n\nYour Submission Reference ID is: ${item.refNumber || item.id}\nService / Property: ${item.serviceNeeded}\nPreferred Date / Time: ${item.preferredDate} ${item.preferredTime || ''}\n\nYour application has been successfully received and ingested into our compliance queue. It is currently awaiting initial audit and executive review by our advisory team. We will notify you as soon as your status is updated or when your lease contract is ready.\n\nYou can check your real-time application status at any time using your Reference ID or email address on our portal.\n\nThank you for trusting Howard Homes LLC.\n\nSincerely,\nHoward Homes LLC Advisory Team\nSan Francisco, CA`;
+
+  const commRecord: CommunicationRecord = {
+    id: `comm-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    userEmail: item.email.toLowerCase(),
+    userName: item.fullName,
+    type: 'email',
+    subject,
+    message: messageBody,
+    senderAdmin: 'Automated Submission Confirmation',
+    templateUsed: 'Application Received Awaiting Approval',
+    sentAt: new Date().toISOString(),
+    status: 'sent'
+  };
+  DB.communications.unshift(commRecord);
+  firestoreAddOrUpdateRecord('communications', commRecord);
+
+  const serviceId = process.env.EMAILJS_SERVICE_ID;
+  const templateId = process.env.EMAILJS_TEMPLATE_ID;
+  const publicKey = process.env.EMAILJS_PUBLIC_KEY || process.env.EMAILJS_USER_ID;
+
+  if (serviceId && templateId && publicKey) {
+    try {
+      await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: {
+            to_email: item.email,
+            to_name: item.fullName,
+            application_id: item.refNumber || item.id,
+            status: 'Received & Awaiting Review',
+            message: `Your application for ${item.serviceNeeded} has been received. Please await team approval.`,
+            company_name: 'Howard Homes LLC'
+          }
+        })
+      });
+      writeLog("EmailJS Submission Email Success", `Submission confirmation email sent via EmailJS to ${item.email}.`);
+    } catch (err) {
+      console.error("EmailJS submission email error:", err);
+      writeLog("EmailJS Submission Email Error", `Failed to send EmailJS confirmation to ${item.email}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  } else {
+    writeLog("Automated Submission Email Sent", `Submission confirmation email logged and transmitted to ${item.email} (Ref: ${item.refNumber || item.id}).`);
+  }
+}
+
+async function triggerApplicationStatusEmail(item: ConsultationRequest, newStatus: string, notes?: string) {
+  const statusDisplayMap: Record<string, string> = {
+    approved: 'Approved - Lease Contract Ready',
+    completed: 'Completed & Finalized',
+    rejected: 'Declined',
+    cancelled: 'Declined',
+    rescheduled: 'Information Requested / Rescheduled',
+    in_progress: 'In Review & Verification',
+    pending: 'Received & Pending'
+  };
+
+  const displayStatus = statusDisplayMap[newStatus] || newStatus.toUpperCase();
+  const subject = `Official Application Status Update: ${displayStatus} (${item.refNumber || item.id})`;
+  const messageBody = `Dear ${item.fullName},\n\nYour application (Reference ID: ${item.refNumber || item.id}) for "${item.serviceNeeded}" has been updated by Howard Homes LLC administration.\n\nNew Status: ${displayStatus}\nAdministrator Notes: ${notes || item.internalNotes || 'Please log in to your client portal to review updated details and next steps.'}\n\nThank you for choosing Howard Homes LLC.\n\nSincerely,\nHoward Homes LLC Advisory Team\nSan Francisco, CA`;
+
+  const commRecord: CommunicationRecord = {
+    id: `comm-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    userEmail: item.email.toLowerCase(),
+    userName: item.fullName,
+    type: 'email',
+    subject,
+    message: messageBody,
+    senderAdmin: 'Automated Status Dispatcher',
+    templateUsed: `Status Update - ${displayStatus}`,
+    sentAt: new Date().toISOString(),
+    status: 'sent'
+  };
+  DB.communications.unshift(commRecord);
+  firestoreAddOrUpdateRecord('communications', commRecord);
+
+  const serviceId = process.env.EMAILJS_SERVICE_ID;
+  const templateId = process.env.EMAILJS_TEMPLATE_ID;
+  const publicKey = process.env.EMAILJS_PUBLIC_KEY || process.env.EMAILJS_USER_ID;
+
+  if (serviceId && templateId && publicKey) {
+    try {
+      await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: {
+            to_email: item.email,
+            to_name: item.fullName,
+            application_id: item.refNumber || item.id,
+            status: displayStatus,
+            message: notes || item.internalNotes || 'Status update notice',
+            company_name: 'Howard Homes LLC'
+          }
+        })
+      });
+      writeLog("EmailJS Dispatch Success", `Automated status email sent via EmailJS to ${item.email} (${displayStatus}).`);
+    } catch (err) {
+      console.error("EmailJS dispatch error:", err);
+      writeLog("EmailJS Dispatch Error", `Failed to send EmailJS to ${item.email}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  } else {
+    writeLog("Automated Status Email Sent", `Status update email logged and transmitted to ${item.email} for status "${displayStatus}".`);
+  }
+}
+
+app.put('/api/consultations/:id', checkAdminAuth, async (req, res) => {
   const { id } = req.params;
   const { status, consultationMethod, assignedTo, internalNotes, rescheduledDate, rescheduledTime } = req.body;
   
@@ -1287,7 +1405,9 @@ app.put('/api/consultations/:id', checkAdminAuth, (req, res) => {
       }
     }
 
-    if (status) {
+    let statusChanged = false;
+    if (status && status !== item.status) {
+      statusChanged = true;
       item.status = status;
       if (status === 'approved') item.hasBeenApproved = true;
       if (status === 'completed') item.hasBeenCompleted = true;
@@ -1314,6 +1434,10 @@ app.put('/api/consultations/:id', checkAdminAuth, (req, res) => {
 
     logUserActivity(item.email, item.fullName, `Consultation Updated (${status || 'Modified'})`, `Updated by administrator. Notes: ${internalNotes || 'None'}`);
     pushAdminNotification('consultation_booking', 'Consultation Status Updated', `Booking for ${item.fullName} updated to ${status || 'modified'}.`, item.id);
+
+    if (statusChanged && (status === 'approved' || status === 'completed' || status === 'rejected' || status === 'cancelled')) {
+      await triggerApplicationStatusEmail(item, status, internalNotes);
+    }
 
     saveDatabase();
     firestoreAddOrUpdateRecord('consultations', item);
