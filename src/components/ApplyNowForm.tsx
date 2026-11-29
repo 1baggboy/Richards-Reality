@@ -43,7 +43,54 @@ interface ApplyNowFormProps {
 }
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB limit
-const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const MAX_INLINE_IMAGE_DATAURL_CHARS = 135_000; // Keeps 3 images comfortably below Firestore's 1MB document cap
+
+const compressImageFileToDataUrl = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read uploaded image file.'));
+    reader.onload = (ev) => {
+      const src = ev.target?.result as string;
+      if (!src) return reject(new Error('Empty image data.'));
+      const img = new Image();
+      img.onerror = () => resolve(src);
+      img.onload = () => {
+        const attempts = [
+          { maxDim: 1100, quality: 0.76 },
+          { maxDim: 900, quality: 0.62 },
+          { maxDim: 720, quality: 0.48 }
+        ];
+        let best = src;
+        for (const attempt of attempts) {
+          const scale = Math.min(1, attempt.maxDim / Math.max(img.width || 1, img.height || 1));
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) break;
+          ctx.drawImage(img, 0, 0, width, height);
+          try {
+            const compressed = canvas.toDataURL('image/jpeg', attempt.quality);
+            if (compressed.length < best.length) {
+              best = compressed;
+            }
+            if (best.length <= MAX_INLINE_IMAGE_DATAURL_CHARS) {
+              break;
+            }
+          } catch {
+            break;
+          }
+        }
+        resolve(best);
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+};
 
 const PAYMENT_MODES = [
   {
@@ -104,6 +151,7 @@ export default function ApplyNowForm({ settings, onTrackClick }: ApplyNowFormPro
   const [submittedData, setSubmittedData] = useState<any | null>(null);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
   const [draftSavedTime, setDraftSavedTime] = useState<string | null>(null);
+  const [uploadingFilesCount, setUploadingFilesCount] = useState(0);
 
   // Real-time Field Touched & Validation Errors
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
@@ -338,8 +386,9 @@ export default function ApplyNowForm({ settings, onTrackClick }: ApplyNowFormPro
             email: formData.email,
             fullName: formData.fullName || 'Anonymous Applicant',
             phone: formData.phone || '',
+            company: formData.propertyRequested ? `Rental Applicant (${formData.propertyRequested})` : '',
             serviceNeeded: 'Residential Rental Application',
-            formData: formData,
+            preferredDate: formData.desiredMoveInDate || '',
             lastStepCompleted: activeStep,
             status: 'draft'
           })
@@ -391,10 +440,10 @@ export default function ApplyNowForm({ settings, onTrackClick }: ApplyNowFormPro
     }
 
     // File Format Check
-    if (ALLOWED_MIME_TYPES.length > 0 && !ALLOWED_MIME_TYPES.includes(file.type) && !file.name.match(/\.(pdf|jpg|jpeg|png|doc|docx)$/i)) {
+    if (ALLOWED_MIME_TYPES.length > 0 && !ALLOWED_MIME_TYPES.includes(file.type) && !file.name.match(/\.(pdf|jpg|jpeg|png|webp|doc|docx)$/i)) {
       setFileErrors(prev => ({
         ...prev,
-        [type]: 'Unsupported format. Allowed: PDF, PNG, JPG, DOC, DOCX'
+        [type]: 'Unsupported format. Allowed: PDF, PNG, JPG, WEBP, DOC, DOCX'
       }));
       return;
     }
@@ -404,15 +453,35 @@ export default function ApplyNowForm({ settings, onTrackClick }: ApplyNowFormPro
     if (type === 'id_front') setIdFrontDocName(formattedName);
     if (type === 'id_back') setIdBackDocName(formattedName);
 
-    // Generate Data URL for image/document preview in Admin Panel
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      if (type === 'income') setIncomeUrl(result);
-      if (type === 'id_front') setIdFrontUrl(result);
-      if (type === 'id_back') setIdBackUrl(result);
-    };
-    reader.readAsDataURL(file);
+    setUploadingFilesCount(c => c + 1);
+    // Generate compressed Data URL for image/document preview in Admin Panel
+    if (file.type.startsWith('image/') || file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
+      compressImageFileToDataUrl(file)
+        .then((result) => {
+          if (type === 'income') setIncomeUrl(result);
+          if (type === 'id_front') setIdFrontUrl(result);
+          if (type === 'id_back') setIdBackUrl(result);
+        })
+        .catch((err) => {
+          console.error('Image compression fallback failed:', err);
+        })
+        .finally(() => {
+          setUploadingFilesCount(c => Math.max(0, c - 1));
+        });
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        if (type === 'income') setIncomeUrl(result);
+        if (type === 'id_front') setIdFrontUrl(result);
+        if (type === 'id_back') setIdBackUrl(result);
+        setUploadingFilesCount(c => Math.max(0, c - 1));
+      };
+      reader.onerror = () => {
+        setUploadingFilesCount(c => Math.max(0, c - 1));
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const validateStep = (step: number): boolean => {
@@ -672,7 +741,14 @@ DOCUMENT_ATTACHMENTS_METADATA:
         })
       });
 
-      const data = await response.json();
+      const rawResponse = await response.text();
+      let data: any = {};
+      try {
+        data = rawResponse ? JSON.parse(rawResponse) : {};
+      } catch {
+        data = {};
+      }
+
       if (response.ok && data.success) {
         const returnedRef = data.request?.refNumber || generatedRef;
         setSubmittedData({
@@ -686,7 +762,7 @@ DOCUMENT_ATTACHMENTS_METADATA:
         });
         window.scrollTo({ top: 150, behavior: 'smooth' });
       } else {
-        setSubmitError(data.error || "Submission failed. Please check your form details.");
+        setSubmitError(data.error || `Submission failed (HTTP ${response.status}). Please check your form details and uploaded file sizes.`);
       }
     } catch (err: any) {
       setSubmitError(err.message || "A network error occurred. Please try submitting again.");
@@ -2019,6 +2095,13 @@ DOCUMENT_ATTACHMENTS_METADATA:
           </div>
         )}
 
+        {submitError && (
+          <div className="p-3.5 bg-rose-500/10 border-l-4 border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         {/* Action Buttons Bar */}
         <div className="pt-6 border-t border-gray-200 dark:border-slate-800 flex items-center justify-between gap-4">
           {activeStep > 1 ? (
@@ -2037,21 +2120,27 @@ DOCUMENT_ATTACHMENTS_METADATA:
             <button
               type="button"
               onClick={handleNextStep}
-              className="px-6 py-2.5 bg-[#0A1D37] hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer shadow-md"
+              disabled={uploadingFilesCount > 0}
+              className="px-6 py-2.5 bg-[#0A1D37] hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
             >
-              <span>Continue to {stepsList[activeStep].label}</span>
+              <span>{uploadingFilesCount > 0 ? 'Preparing Attachments...' : `Continue to ${stepsList[activeStep].label}`}</span>
               <ChevronRight className="h-4 w-4 text-[#C5A02E]" />
             </button>
           ) : (
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || uploadingFilesCount > 0}
               className="px-8 py-3 bg-[#C5A02E] hover:bg-[#A68625] text-white text-xs font-extrabold uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer shadow-xl disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
                   <RefreshCw className="h-4 w-4 animate-spin" />
                   <span>Transmitting Application...</span>
+                </>
+              ) : uploadingFilesCount > 0 ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  <span>Preparing Documents...</span>
                 </>
               ) : (
                 <>

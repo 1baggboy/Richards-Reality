@@ -64,7 +64,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [leadFilter, setLeadFilter] = useState<string>('all');
   const [submissionFilter, setSubmissionFilter] = useState<string>('all');
-  const [consultationViewMode, setConsultationViewMode] = useState<'list' | 'calendar'>('list');
+
 
   // Drawers & Modals
   const [selectedConsultation, setSelectedConsultation] = useState<ConsultationRequest | null>(null);
@@ -103,17 +103,22 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   const [resetError, setResetError] = useState('');
 
   // Load backend data
-  const loadAdminData = async (adminToken: string) => {
+  const loadAdminData = async (adminToken: string, forceLive = false) => {
     try {
       const headers = { 'Authorization': `Bearer ${adminToken}` };
-      
+
+      const resConsultations = await fetch(
+        forceLive ? '/api/consultations?live=1' : '/api/consultations',
+        { headers }
+      ).then(r => r.json()).catch(() => []);
+      if (Array.isArray(resConsultations)) setConsultations(resConsultations);
+
       const [
-        resSettings, resConsultations, resDrafts, resUsers, resMessages, 
+        resSettings, resDrafts, resUsers, resMessages, 
         resBlogs, resTeam, resGallery, resCareers, resApps, resSubs, 
         resLogs, resComms, resTasks, resNotifs
       ] = await Promise.all([
         fetch('/api/settings').then(r => r.json()).catch(() => null),
-        fetch('/api/consultations', { headers }).then(r => r.json()).catch(() => []),
         fetch('/api/consultations/drafts', { headers }).then(r => r.json()).catch(() => []),
         fetch('/api/crm/users', { headers }).then(r => r.json()).catch(() => []),
         fetch('/api/messages', { headers }).then(r => r.json()).catch(() => []),
@@ -130,7 +135,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
       ]);
 
       if (resSettings && !resSettings.error) setSettings(resSettings);
-      if (Array.isArray(resConsultations)) setConsultations(resConsultations);
       if (Array.isArray(resDrafts)) setDrafts(resDrafts);
       if (Array.isArray(resUsers)) setUsers(resUsers);
       if (Array.isArray(resMessages)) setMessages(resMessages);
@@ -167,9 +171,16 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
   };
 
   useEffect(() => {
-    if (token) {
+    if (!token) return;
+    loadAdminData(token, activeTab === 'overview' || activeTab === 'consultations');
+  }, [token, activeTab]);
+
+  useEffect(() => {
+    if (!token) return;
+    const intervalId = setInterval(() => {
       loadAdminData(token);
-    }
+    }, 20000);
+    return () => clearInterval(intervalId);
   }, [token]);
 
   // Auth Submit
@@ -1073,7 +1084,7 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 >
                   <div className="flex items-center gap-2.5">
                     <Calendar className="h-4 w-4" />
-                    <span>Bookings & Calendar</span>
+                    <span>Application Bookings</span>
                   </div>
                   {metrics.pendingConsultations > 0 && (
                     <span className="px-1.5 py-0.2 bg-amber-500 text-slate-950 font-bold text-[10px]">{metrics.pendingConsultations}</span>
@@ -1526,26 +1537,11 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
               {/* Header & Controls */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-300 dark:border-slate-800">
                 <div>
-                  <h2 className="font-serif font-bold text-2xl text-[#0A1D37] dark:text-white">Consultation Booking & Calendar Hub</h2>
+                  <h2 className="font-serif font-bold text-2xl text-[#0A1D37] dark:text-white">Consultation and Application Bookings</h2>
                   <p className="text-xs text-gray-500 dark:text-slate-400">Review, approve, reschedule, assign, and manage all corporate briefing appointments.</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex bg-slate-200 dark:bg-slate-800 p-0.5">
-                    <button
-                      onClick={() => setConsultationViewMode('list')}
-                      className={`px-3 py-1 text-xs font-semibold cursor-pointer ${consultationViewMode === 'list' ? 'bg-[#0A1D37] text-white' : 'text-slate-600 dark:text-slate-400'}`}
-                    >
-                      Table List
-                    </button>
-                    <button
-                      onClick={() => setConsultationViewMode('calendar')}
-                      className={`px-3 py-1 text-xs font-semibold cursor-pointer ${consultationViewMode === 'calendar' ? 'bg-[#0A1D37] text-white' : 'text-slate-600 dark:text-slate-400'}`}
-                    >
-                      Calendar Grid
-                    </button>
-                  </div>
-
                   <button
                     onClick={() => handleExportCSV('consultations')}
                     className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-xs font-semibold text-[#0A1D37] dark:text-white flex items-center gap-1.5 cursor-pointer shadow-sm"
@@ -1571,8 +1567,8 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                 ))}
               </div>
 
-              {/* VIEW 1: TABLE LIST VIEW */}
-              {consultationViewMode === 'list' && (() => {
+              {/* Table List View */}
+              {(() => {
                 const filteredConsultations = consultations.filter(
                   c => statusFilter === 'all' || c.status === statusFilter
                 );
@@ -1756,43 +1752,6 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                   </div>
                 );
               })()}
-
-              {/* VIEW 2: INTERACTIVE CALENDAR GRID */}
-              {consultationViewMode === 'calendar' && (
-                <div className="bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-800 p-6 shadow-sm">
-                  <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-200 dark:border-slate-800">
-                    <h3 className="font-serif font-bold text-base text-[#0A1D37] dark:text-white">Consultation Calendar Schedule (Interactive)</h3>
-                    <span className="text-xs font-mono text-slate-500">Upcoming Appointments</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-7 gap-2 text-center font-sans text-xs">
-                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                      <div key={day} className="p-2 bg-slate-100 dark:bg-slate-800 font-bold uppercase text-[10px] text-slate-500">
-                        {day}
-                      </div>
-                    ))}
-                    {Array.from({ length: 35 }).map((_, idx) => {
-                      const dayNum = (idx % 31) + 1;
-                      const dateStr = `2026-11-${dayNum < 10 ? '0' + dayNum : dayNum}`;
-                      const dayBookings = consultations.filter(c => c.preferredDate === dateStr);
-                      return (
-                        <div key={idx} className="min-h-24 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-2 text-left space-y-1">
-                          <span className="font-mono text-[10px] font-bold text-slate-400">{dayNum}</span>
-                          {dayBookings.map(b => (
-                            <button
-                              key={b.id}
-                              onClick={() => setSelectedConsultation(b)}
-                              className="w-full text-left p-1 bg-[#0A1D37] text-white text-[9px] truncate border-l-2 border-[#C5A02E] block hover:opacity-90 cursor-pointer"
-                            >
-                              {b.fullName.split(' ')[0]} - {b.serviceNeeded.substring(0, 10)}...
-                            </button>
-                          ))}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
 
             </div>
           )}
@@ -2666,11 +2625,20 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
         const extractAttachmentUrl = (text: string, key: string) => {
           if (!text) return null;
           const match = text.match(new RegExp(`\\[${key}:\\s*(.*?)\\]`));
-          if (match && match[1] && match[1].startsWith('data:image')) {
-            return match[1];
+          if (
+            match &&
+            match[1] &&
+            (match[1].startsWith('data:image') ||
+              match[1].startsWith('data:application/') ||
+              match[1].startsWith('/api/consultations/'))
+          ) {
+            return match[1].trim();
           }
           return null;
         };
+
+        const isNonImageDocumentUrl = (url: string) =>
+          url.startsWith('data:application/') || /\.(pdf|docx?)(\?|$)/i.test(url);
 
         const parseConsultationSections = (rawText?: string) => {
           if (!rawText || !rawText.trim()) return [];
@@ -2974,12 +2942,26 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                         Driver's License (Front Side)
                       </div>
                       {idFrontUrl ? (
-                        <img
-                          src={idFrontUrl}
-                          alt="Driver License Front Side"
-                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
-                          onClick={() => window.open(idFrontUrl, '_blank')}
-                        />
+                        isNonImageDocumentUrl(idFrontUrl) ? (
+                          <a
+                            href={idFrontUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="aspect-[16/10] bg-slate-50 border border-slate-200 hover:border-[#C5A02E] flex flex-col items-center justify-center p-2 text-center text-[#0A1D37] transition-colors"
+                          >
+                            <FileText className="h-6 w-6 text-[#C5A02E] mb-1.5" />
+                            <span className="text-[10px] font-bold uppercase tracking-wide">Open Front ID File</span>
+                            <span className="text-[9px] text-slate-500">PDF / Document Attachment</span>
+                          </a>
+                        ) : (
+                          <a href={idFrontUrl} target="_blank" rel="noopener noreferrer" className="block">
+                            <img
+                              src={idFrontUrl}
+                              alt="Driver License Front Side"
+                              className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs hover:opacity-90 transition-opacity"
+                            />
+                          </a>
+                        )
                       ) : (
                         <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
                           <Paperclip className="h-5 w-5 text-[#C5A02E] mb-1" />
@@ -2998,12 +2980,26 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                         Driver's License (Back Side)
                       </div>
                       {idBackUrl ? (
-                        <img
-                          src={idBackUrl}
-                          alt="Driver License Back Side"
-                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
-                          onClick={() => window.open(idBackUrl, '_blank')}
-                        />
+                        isNonImageDocumentUrl(idBackUrl) ? (
+                          <a
+                            href={idBackUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="aspect-[16/10] bg-slate-50 border border-slate-200 hover:border-[#C5A02E] flex flex-col items-center justify-center p-2 text-center text-[#0A1D37] transition-colors"
+                          >
+                            <FileText className="h-6 w-6 text-[#C5A02E] mb-1.5" />
+                            <span className="text-[10px] font-bold uppercase tracking-wide">Open Back ID File</span>
+                            <span className="text-[9px] text-slate-500">PDF / Document Attachment</span>
+                          </a>
+                        ) : (
+                          <a href={idBackUrl} target="_blank" rel="noopener noreferrer" className="block">
+                            <img
+                              src={idBackUrl}
+                              alt="Driver License Back Side"
+                              className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs hover:opacity-90 transition-opacity"
+                            />
+                          </a>
+                        )
                       ) : (
                         <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
                           <Paperclip className="h-5 w-5 text-[#C5A02E] mb-1" />
@@ -3022,12 +3018,26 @@ export default function AdminPanel({ onClose }: AdminPanelProps) {
                         Proof of Income (Paystubs)
                       </div>
                       {incomeUrl ? (
-                        <img
-                          src={incomeUrl}
-                          alt="Paystub Document"
-                          className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
-                          onClick={() => window.open(incomeUrl, '_blank')}
-                        />
+                        isNonImageDocumentUrl(incomeUrl) ? (
+                          <a
+                            href={incomeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="aspect-[16/10] bg-slate-50 border border-slate-200 hover:border-[#C5A02E] flex flex-col items-center justify-center p-2 text-center text-[#0A1D37] transition-colors"
+                          >
+                            <FileText className="h-6 w-6 text-[#C5A02E] mb-1.5" />
+                            <span className="text-[10px] font-bold uppercase tracking-wide">Open Income Document</span>
+                            <span className="text-[9px] text-slate-500">PDF / Document Attachment</span>
+                          </a>
+                        ) : (
+                          <a href={incomeUrl} target="_blank" rel="noopener noreferrer" className="block">
+                            <img
+                              src={incomeUrl}
+                              alt="Paystub Document"
+                              className="w-full aspect-[16/10] object-contain bg-slate-50 border border-slate-200 shadow-xs hover:opacity-90 transition-opacity"
+                            />
+                          </a>
+                        )
                       ) : (
                         <div className="aspect-[16/10] bg-slate-50 border border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center text-slate-500">
                           <FileText className="h-5 w-5 text-[#C5A02E] mb-1" />

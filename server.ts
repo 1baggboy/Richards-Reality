@@ -44,7 +44,9 @@ const IS_VERCEL = Boolean(process.env.VERCEL);
 const SEED_DB_FILE = path.join(process.cwd(), 'server_data.json');
 const DB_FILE = IS_VERCEL ? '/tmp/server_data.json' : SEED_DB_FILE;
 
-app.use(express.json({ limit: '10mb' }));
+const ATTACHMENTS_DIR = IS_VERCEL ? '/tmp/attachments' : path.join(process.cwd(), 'uploads', 'attachments');
+
+app.use(express.json({ limit: '35mb' }));
 
 // Initial Seed Data
 const DEFAULT_SETTINGS: WebsiteSettings = {
@@ -624,6 +626,67 @@ async function firestoreBulkSetCollection(collName: string, list: any[]) {
   }
 }
 
+const STATIC_SEED_COLLECTIONS = new Set(['blogs', 'team', 'gallery', 'testimonials', 'careers']);
+
+function sortSyncedCollection(key: string, list: any[]) {
+  if (key === 'blogs') {
+    list.sort((a, b) => {
+      const timeA = a.createdAt || a.date || a.id || "";
+      const timeB = b.createdAt || b.date || b.id || "";
+      return timeA > timeB ? -1 : 1;
+    });
+  } else if (['consultations', 'messages', 'applications', 'subscribers', 'marketBriefs', 'logs'].includes(key)) {
+    list.sort((a, b) => {
+      const timeA = a.createdAt || a.timestamp || a.id || "";
+      const timeB = b.createdAt || b.timestamp || b.id || "";
+      return timeA > timeB ? -1 : (timeA < timeB ? 1 : 0);
+    });
+  } else if (['notifications', 'userActivities'].includes(key)) {
+    list.sort((a, b) => {
+      const timeA = a.timestamp || a.id || "";
+      const timeB = b.timestamp || b.id || "";
+      return timeA > timeB ? -1 : (timeA < timeB ? 1 : 0);
+    });
+  } else {
+    list.sort((a, b) => (a.id > b.id ? 1 : -1));
+  }
+}
+
+let lastLiveSyncAt = 0;
+let liveSyncInFlight: Promise<void> | null = null;
+
+async function syncLiveCollectionsFromFirestore(force = false) {
+  const backend = firestoreBackend;
+  if (!backend) return;
+  const now = Date.now();
+  if (!force && now - lastLiveSyncAt < 12_000) return;
+  if (liveSyncInFlight) return liveSyncInFlight;
+
+  liveSyncInFlight = (async () => {
+    try {
+      const liveKeys = ['consultations', 'drafts', 'users', 'notifications', 'logs'] as const;
+      await Promise.all(
+        liveKeys.map(async (key) => {
+          if (!firestoreBackend) return;
+          try {
+            const list = await backend.getCollection(key);
+            sortSyncedCollection(key, list);
+            (DB as any)[key] = list;
+          } catch (err) {
+            handleFirestoreError(err, `liveSync:${key}`);
+          }
+        })
+      );
+      lastLiveSyncAt = Date.now();
+      saveDatabase();
+    } finally {
+      liveSyncInFlight = null;
+    }
+  })();
+
+  return liveSyncInFlight;
+}
+
 async function syncFromFirestore() {
   const backend = firestoreBackend;
   if (!backend) return;
@@ -667,28 +730,16 @@ async function syncFromFirestore() {
       try {
         const list = await backend.getCollection(item.coll);
         if (list.length > 0) {
-          if (item.key === 'blogs') {
-            list.sort((a, b) => {
-              const timeA = a.createdAt || a.date || a.id || "";
-              const timeB = b.createdAt || b.date || b.id || "";
-              return timeA > timeB ? -1 : 1;
-            });
-          } else if (['consultations', 'messages', 'applications', 'subscribers', 'marketBriefs', 'logs'].includes(item.key)) {
-            list.sort((a, b) => {
-              const timeA = a.createdAt || a.timestamp || a.id || "";
-              const timeB = b.createdAt || b.timestamp || b.id || "";
-              return timeA > timeB ? -1 : (timeA < timeB ? 1 : 0);
-            });
-          } else {
-            list.sort((a, b) => (a.id > b.id ? 1 : -1));
-          }
+          sortSyncedCollection(item.key, list);
           (DB as any)[item.key] = list;
-        } else {
+        } else if (STATIC_SEED_COLLECTIONS.has(item.coll)) {
           const initialList = (DB as any)[item.key];
           if (initialList && initialList.length > 0) {
             console.log(`Seeding Firestore collection '${item.coll}' with ${initialList.length} items...`);
             await backend.seedCollection(item.coll, initialList);
           }
+        } else {
+          (DB as any)[item.key] = [];
         }
       } catch (err) {
         handleFirestoreError(err, `syncCollection:${item.coll}`);
@@ -696,6 +747,8 @@ async function syncFromFirestore() {
     });
 
     await Promise.all([syncSettingsTask, ...syncCollectionTasks]);
+    lastLiveSyncAt = Date.now();
+    saveDatabase();
     if (firestoreBackend) {
       console.log("Database cache synced successfully from Firestore.");
     }
@@ -843,9 +896,10 @@ function checkAdminAuth(req: express.Request, res: express.Response, next: expre
 }
 
 // 1. Authentication
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body;
   if (email === "admin@howardhomes.com" && password === DB.adminPassword) {
+    await syncLiveCollectionsFromFirestore(true);
     writeLog("Admin Authorization", `Successful login for account: ${email}`);
     res.json({ token: ADMIN_TOKEN, user: { email, role: "Administrator" } });
   } else {
@@ -895,7 +949,8 @@ app.put('/api/settings', checkAdminAuth, (req, res) => {
 });
 
 // 3. Consultation Requests (Public Create, Admin Read/Update/Delete)
-app.get('/api/consultations', checkAdminAuth, (req, res) => {
+app.get('/api/consultations', checkAdminAuth, async (req, res) => {
+  await syncLiveCollectionsFromFirestore(req.query.live === '1');
   res.json(DB.consultations);
 });
 
@@ -955,35 +1010,114 @@ app.get('/api/consultations/drafts', checkAdminAuth, (req, res) => {
   res.json(DB.drafts);
 });
 
-app.post('/api/consultations', (req, res) => {
+function offloadOversizedAttachments(consultationId: string, rawMessage: string, forceOffloadAll = false): string {
+  if (!rawMessage) return "";
+  const safeId = consultationId.replace(/[^a-zA-Z0-9_-]/g, '');
+  let updated = rawMessage;
+  const attachmentKeys = ['ATTACHMENT_ID_FRONT', 'ATTACHMENT_ID_BACK', 'ATTACHMENT_INCOME'];
+
+  for (const key of attachmentKeys) {
+    const regex = new RegExp(`\\[${key}:\\s*(data:[^\\]]+)\\]`);
+    const match = updated.match(regex);
+    if (!match || !match[1]) continue;
+
+    const dataUrl = match[1].trim();
+    const isLargeOrNonImage = forceOffloadAll || dataUrl.length > 140_000 || !dataUrl.startsWith('data:image/');
+    if (!isLargeOrNonImage) continue;
+
+    try {
+      const dataMatch = dataUrl.match(/^data:([^;,]+)(?:;[^,]*)?;base64,(.+)$/s);
+      if (!dataMatch) continue;
+      const mimeType = dataMatch[1];
+      const base64Body = dataMatch[2];
+      const ext = mimeType.includes('pdf')
+        ? 'pdf'
+        : mimeType.includes('wordprocessingml')
+        ? 'docx'
+        : mimeType.includes('msword')
+        ? 'doc'
+        : mimeType.includes('png')
+        ? 'png'
+        : mimeType.includes('webp')
+        ? 'webp'
+        : 'jpg';
+      const dir = path.join(ATTACHMENTS_DIR, safeId);
+      fs.mkdirSync(dir, { recursive: true });
+      const filePath = path.join(dir, `${key}.${ext}`);
+      fs.writeFileSync(filePath, Buffer.from(base64Body, 'base64'));
+      const metaPath = path.join(dir, `${key}.meta.json`);
+      fs.writeFileSync(metaPath, JSON.stringify({ mimeType, ext, fileName: `${key}.${ext}` }), 'utf8');
+      updated = updated.replace(regex, `[${key}: /api/consultations/${safeId}/attachment/${key}.${ext}]`);
+    } catch (err) {
+      console.warn(`Failed to offload attachment ${key} for ${safeId}:`, err);
+    }
+  }
+
+  return updated;
+}
+
+app.get('/api/consultations/:id/attachment/:key', (req, res) => {
+  const safeId = String(req.params.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeKey = String(req.params.key || '')
+    .replace(/\.(pdf|png|jpe?g|webp|docx?)$/i, '')
+    .replace(/[^a-zA-Z0-9_-]/g, '');
+  const dir = path.join(ATTACHMENTS_DIR, safeId);
+  const metaPath = path.join(dir, `${safeKey}.meta.json`);
+  if (!fs.existsSync(metaPath)) {
+    return res.status(404).json({ error: 'Attachment not found.' });
+  }
+  try {
+    const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    const filePath = path.join(dir, meta.fileName);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Attachment file missing.' });
+    }
+    res.setHeader('Content-Type', meta.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${meta.fileName}"`);
+    res.sendFile(filePath);
+  } catch {
+    res.status(500).json({ error: 'Failed to read attachment.' });
+  }
+});
+
+app.post('/api/consultations', async (req, res) => {
   const { fullName, phone, email, company, serviceNeeded, preferredDate, preferredTime, message, captcha, consultationMethod, refNumber } = req.body;
   
-  if (!captcha || parseInt(captcha) !== 9) {
+  const parsedCaptcha = parseInt(String(captcha ?? '').trim(), 10);
+  if (parsedCaptcha !== 9) {
     return res.status(400).json({ error: "Spam protection validation failed. (5 + 4 does not equal your answer)" });
   }
 
-  if (!fullName || !email || !serviceNeeded || !preferredDate) {
+  if (!fullName || !email || !serviceNeeded) {
     return res.status(400).json({ error: "Required fields are missing from consultation request." });
   }
 
+  const effectivePreferredDate = String(preferredDate || '').trim() || new Date().toISOString().split('T')[0];
   const generatedRef = refNumber || `RR-APP-${Math.floor(100000 + Math.random() * 900000)}`;
+  const reqId = `req-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  let safeMessage = offloadOversizedAttachments(reqId, message || "");
 
   const newRequest: ConsultationRequest = {
-    id: `req-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: reqId,
     refNumber: generatedRef,
     fullName,
     phone: phone || "",
     email,
     company: company || "",
     serviceNeeded,
-    preferredDate,
+    preferredDate: effectivePreferredDate,
     preferredTime: preferredTime || "",
-    message: message || "",
+    message: safeMessage,
     status: 'pending',
     consultationMethod: consultationMethod || 'virtual',
     assignedTo: 'Michael Howard (Managing Partner)',
     createdAt: new Date().toISOString()
   };
+
+  if (Buffer.byteLength(JSON.stringify(newRequest), 'utf8') > 880_000) {
+    safeMessage = offloadOversizedAttachments(reqId, safeMessage, true);
+    newRequest.message = safeMessage;
+  }
 
   DB.consultations.unshift(newRequest);
 
@@ -991,19 +1125,25 @@ app.post('/api/consultations', (req, res) => {
   const draftIdx = DB.drafts.findIndex(d => d.email.toLowerCase() === email.toLowerCase());
   if (draftIdx !== -1) {
     DB.drafts[draftIdx].status = 'submitted';
-    firestoreAddOrUpdateRecord('drafts', DB.drafts[draftIdx]);
+    if (company && !DB.drafts[draftIdx].company) DB.drafts[draftIdx].company = company;
   }
 
-  // Ensure CRM Profile exists
+  // Ensure CRM Profile exists and sync updated leadStatus
   const user = ensureUserProfile(email, fullName, phone, company);
+  if (company) user.company = company;
   user.leadStatus = 'Consultation Scheduled';
   user.lastActive = new Date().toISOString();
 
-  logUserActivity(email, fullName, "Submitted Consultation Brief", `Scheduled ${serviceNeeded} briefing for ${preferredDate} (${preferredTime}). Reference ID: ${generatedRef}`);
+  logUserActivity(email, fullName, "Submitted Consultation Brief", `Scheduled ${serviceNeeded} briefing for ${effectivePreferredDate} (${preferredTime}). Reference ID: ${generatedRef}`);
   pushAdminNotification('consultation_booking', 'New Consultation Booking', `${fullName} submitted a briefing request for ${serviceNeeded}. Ref: ${generatedRef}`, newRequest.id);
 
   saveDatabase();
-  firestoreAddOrUpdateRecord('consultations', newRequest);
+  await Promise.all([
+    firestoreAddOrUpdateRecord('consultations', newRequest),
+    firestoreAddOrUpdateRecord('users', user),
+    draftIdx !== -1 ? firestoreAddOrUpdateRecord('drafts', DB.drafts[draftIdx]) : Promise.resolve()
+  ]);
+  lastLiveSyncAt = Date.now();
   writeLog("Consultation Booked", `New consultation scheduled by ${fullName} (${company || "Individual"}) regarding ${serviceNeeded}. Ref: ${generatedRef}`);
   
   res.status(201).json({ success: true, request: newRequest });
